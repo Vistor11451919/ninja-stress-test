@@ -13,13 +13,11 @@ var _hit_already: bool = false
 
 
 func _ready():
-	# 在 _ready 中连接信号，确保在物理碰撞检测之前完成
 	area_entered.connect(_on_hit)
 	body_entered.connect(_on_hit)
-	# 没有纹理时生成占位色块（测试环境无素材）
 	if _sprite and not _sprite.texture:
 		var img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
-		img.fill(Color(1, 0.8, 0.2, 1))  # 金黄色手里剑
+		img.fill(Color(1, 0.8, 0.2, 1))
 		_sprite.texture = ImageTexture.create_from_image(img)
 
 
@@ -32,7 +30,6 @@ func launch(dir: Vector2, speed: float, caster_id: int, damage: float):
 
 	if _sprite and dir.x < 0:
 		_sprite.scale.x = abs(_sprite.scale.x) * -1
-
 
 	await get_tree().create_timer(_lifetime).timeout
 	if is_instance_valid(self):
@@ -57,8 +54,10 @@ func _on_hit(_other: Node):
 		_caster_id, hurtbox.entity_id, _damage, {}, "default"
 	)
 	if final_damage > 0:
-		var elapsed = Time.get_ticks_msec() / 1000.0 - _spawned_at
 		EventBus.damage_dealt.emit(_caster_id, hurtbox.entity_id, final_damage, {})
+		var target = WorldManager.get_entity(hurtbox.entity_id)
+		if target and target.has_method("take_damage"):
+			target.take_damage(final_damage, _caster_id, {})
 
 	_despawn()
 
