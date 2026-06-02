@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/test/test_level.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/templates/enemy_template.tscn" id="3"]
+[ext_resource type="Resource" path="res://data/enemies/soldier.tres" id="4"]
+[ext_resource type="Resource" path="res://data/enemies/ninja.tres" id="5"]
+[ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6"]
+[ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="7"]
+[ext_resource type="Resource" path="res://data/enemies/floater.tres" id="8"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(4000, 32)
+
+[sub_resource type="RectangleShape2D" id="ground2"]
+size = Vector2(300, 16)
+
+[sub_resource type="RectangleShape2D" id="ground3"]
+size = Vector2(300, 16)
+
+[node name="TestLevel" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(600, 340)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("1")
+
+[node name="Platform" type="StaticBody2D" parent="."]
+position = Vector2(600, 240)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
+shape = SubResource("ground2")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector2(200, 296)
+
+[node name="Soldier" parent="." instance=ExtResource("3")]
+position = Vector2(500, 296)
+config = ExtResource("4")
+
+[node name="Ninja" parent="." instance=ExtResource("3")]
+position = Vector2(700, 296)
+config = ExtResource("5")
+
+[node name="Archer" parent="." instance=ExtResource("3")]
+position = Vector2(900, 296)
+config = ExtResource("6")
+
+[node name="Heavy" parent="." instance=ExtResource("3")]
+position = Vector2(400, 196)
+config = ExtResource("7")
+
+[node name="Floater" parent="." instance=ExtResource("3")]
+position = Vector2(800, 160)
+config = ExtResource("8")
