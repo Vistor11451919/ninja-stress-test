@@ -16,6 +16,11 @@ func _ready():
 	# 在 _ready 中连接信号，确保在物理碰撞检测之前完成
 	area_entered.connect(_on_hit)
 	body_entered.connect(_on_hit)
+	# 没有纹理时生成占位色块（测试环境无素材）
+	if _sprite and not _sprite.texture:
+		var img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		img.fill(Color(1, 0.8, 0.2, 1))  # 金黄色手里剑
+		_sprite.texture = ImageTexture.create_from_image(img)
 
 
 func launch(dir: Vector2, speed: float, caster_id: int, damage: float):
