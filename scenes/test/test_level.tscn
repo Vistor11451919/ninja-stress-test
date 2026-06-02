@@ -39,20 +39,20 @@ config = ExtResource("4")
 
 [node name="Ninja" parent="." unique_id=1885799532 instance=ExtResource("3")]
 visible = false
-position = Vector2(700, 296)
+position = Vector2(5000, 5000)
 config = ExtResource("5")
 
 [node name="Archer" parent="." unique_id=1409455885 instance=ExtResource("3")]
 visible = false
-position = Vector2(900, 296)
+position = Vector2(5200, 5000)
 config = ExtResource("6")
 
 [node name="Heavy" parent="." unique_id=1348548690 instance=ExtResource("3")]
 visible = false
-position = Vector2(400, 196)
+position = Vector2(5400, 5000)
 config = ExtResource("7")
 
 [node name="Floater" parent="." unique_id=1183997228 instance=ExtResource("3")]
 visible = false
-position = Vector2(826, 148)
+position = Vector2(5600, 5000)
 config = ExtResource("8")
