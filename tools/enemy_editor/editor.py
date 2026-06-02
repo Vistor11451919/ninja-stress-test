@@ -10,48 +10,65 @@ import tkinter as tk
 from tkinter import ttk, messagebox, colorchooser, filedialog
 from tres_exporter import export_enemy
 
-# ── 常量 ──
-DATA_FILE = os.path.join(os.path.dirname(__file__), "enemies.json")
-EXPORT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../enemy-ai-test/data/enemies"))
-SCRIPT_PATH = "res://scripts/enemy_config.gd"
+# ── 路径 ──
+_TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(_TOOL_DIR, "enemies.json")
+EXPORT_DIR = os.path.abspath(os.path.join(_TOOL_DIR, "../../data/enemies"))
 
+# ── 配色 ──
+LIGHT = {
+    "bg": "#ffffff", "fg": "#000000",
+    "panel": "#f0f0f0", "panel_fg": "#000000",
+    "entry": "#ffffff", "entry_fg": "#000000",
+    "select": "#cce5ff",
+    "text_bg": "#f5f5f5", "text_fg": "#000000",
+    "canvas_bg": "white",
+}
+DARK = {
+    "bg": "#1a1a1a", "fg": "#e0e0e0",
+    "panel": "#2a2a2a", "panel_fg": "#e0e0e0",
+    "entry": "#3a3a3a", "entry_fg": "#ffffff",
+    "select": "#4a6a9a",
+    "text_bg": "#2a2a2a", "text_fg": "#e0e0e0",
+    "canvas_bg": "#2a2a2a",
+}
+
+# ── 枚举 ──
 ARCHETYPES = [
-    ("patrol", "巡逻兵 Patrol — 路点巡逻，检测到玩家追击"),
-    ("rusher", "突击兵 Rusher — 高速冲锋，不停歇追击"),
-    ("ranged", "射手 Ranged — 保持距离远程射击"),
-    ("floater", "浮游 Floater — 空中追踪，无视重力"),
-    ("tank", "重装 Tank — 高血高防慢速，站桩或慢巡"),
-    ("boss", "Boss — 多阶段阶段变化"),
+    ("patrol", "巡逻兵 Patrol"),
+    ("rusher", "突击兵 Rusher"),
+    ("ranged", "射手 Ranged"),
+    ("floater", "浮游 Floater"),
+    ("tank", "重装 Tank"),
+    ("boss", "Boss"),
 ]
-
 ATTACK_TYPES = [
-    ("melee", "近战 Melee — Hitbox 斩击"),
-    ("ranged", "远程 Ranged — 投射物"),
-    ("aoe", "AOE 范围 — 圆形范围伤害"),
-    ("mixed", "混合 Mixed — 近战 + 远程"),
+    ("melee", "近战 Melee"),
+    ("ranged", "远程 Ranged"),
+    ("aoe", "AOE 范围"),
+    ("mixed", "混合 Mixed"),
 ]
-
 SKILL_OPTIONS = [
     ("none", "无"),
-    ("spawn_ring", "弹幕 — 360° 发射投射物"),
-    ("summon", "召唤 — 召唤小兵"),
-    ("charge", "冲锋 — 高速冲撞"),
-    ("self_destruct", "自爆 — 死亡时 AOE 伤害"),
+    ("spawn_ring", "弹幕 spawn_ring"),
+    ("summon", "召唤 summon"),
+    ("charge", "冲锋 charge"),
+    ("self_destruct", "自爆 self_destruct"),
 ]
-
 FORMULA_OPTIONS = [
     ("default", "默认 Default"),
     ("linear", "线性 Linear"),
-    ("percent_reduction", "百分比减伤 Percent"),
+    ("percent_reduction", "百分比 Percent"),
 ]
-
 TRIGGER_OPTIONS = [
-    ("timer", "计时器 — 每隔冷却秒触发"),
-    ("health_threshold", "血量阈值 — HP 低于比例触发"),
+    ("timer", "计时器"),
+    ("health_threshold", "血量阈值"),
 ]
 
 
-# ── 数据管理 ──
+# ====================================================================
+#  数据管理
+# ====================================================================
 
 class EnemyData:
     def __init__(self):
@@ -72,189 +89,113 @@ class EnemyData:
             json.dump(self.enemies, f, ensure_ascii=False, indent=2)
 
     def _seed_defaults(self):
-        self.enemies = [
-            _make_soldier(),
-            _make_ninja(),
-            _make_archer(),
-            _make_heavy(),
-            _make_floater(),
-        ]
+        self.enemies = [_make(e) for e in ["soldier", "ninja", "archer", "heavy", "floater"]]
 
-    def get_index(self, enemy_id: str) -> int:
+    def get_index(self, enemy_id):
         for i, e in enumerate(self.enemies):
             if e["enemy_id"] == enemy_id:
                 return i
         return -1
 
-    def add(self, template: dict = None):
+    def add(self, template=None):
         if template:
             e = json.loads(json.dumps(template))
             e["enemy_id"] = _unique_id(self.enemies, e["enemy_id"] + "_copy")
             e["display_name"] += " (复制)"
         else:
-            e = _default_enemy()
+            e = _default()
             e["enemy_id"] = _unique_id(self.enemies, "new_enemy")
             e["display_name"] = "新敌人"
         self.enemies.append(e)
         self.save()
         return e
 
-    def delete(self, enemy_id: str):
+    def delete(self, enemy_id):
         idx = self.get_index(enemy_id)
         if idx >= 0:
             self.enemies.pop(idx)
             self.save()
 
-    def update(self, enemy_id: str, data: dict):
+    def update(self, enemy_id, data):
         idx = self.get_index(enemy_id)
         if idx >= 0:
             self.enemies[idx] = data
             self.save()
 
 
-# ── 默认数据工厂 ──
+# ====================================================================
+#  数据工厂
+# ====================================================================
 
-def _default_enemy() -> dict:
+def _default():
     return {
-        "enemy_id": "new_enemy",
-        "display_name": "新敌人",
-        "max_hp": 50.0,
-        "attack": 10.0,
-        "defense": 5.0,
-        "gravity": 980.0,
-        "ranged": False,
-        "detection_radius": 200.0,
-        "attack_radius": 40.0,
-        "attack_cooldown": 1.5,
-        "projectile_scene": "",
-        "projectile_speed": 300.0,
+        "enemy_id": "new_enemy", "display_name": "新敌人",
+        "max_hp": 50.0, "attack": 10.0, "defense": 5.0,
+        "gravity": 980.0, "ranged": False,
+        "detection_radius": 200.0, "attack_radius": 40.0, "attack_cooldown": 1.5,
+        "projectile_scene": "", "projectile_speed": 300.0,
         "damage_formula_id": "default",
-        "patrol_points": [],
-        "patrol_pause": 1.0,
-        "patrol_speed": 60.0,
-        "chase_speed": 100.0,
-        "invulnerability_time": 0.3,
-        "death_delay": 0.5,
+        "patrol_points": [], "patrol_pause": 1.0,
+        "patrol_speed": 60.0, "chase_speed": 100.0,
+        "invulnerability_time": 0.3, "death_delay": 0.5,
         "placeholder_color": {"r": 0.5, "g": 0.5, "b": 0.5},
         "drop_xp": 10,
         "sprite_scale": {"x": 1.0, "y": 1.0},
         "sprite_offset": {"x": 0.0, "y": 0.0},
         "collision_size": {"x": 24, "y": 40},
         "hurtbox_size": {"x": 28, "y": 44},
-        "ai_archetype": "patrol",
-        "attack_type": "melee",
-        "special_ability": "none",
-        "special_ability_cooldown": 5.0,
-        "special_ability_trigger": "timer",
-        "special_ability_hp_threshold": 0.3,
-        "preferred_range_min": 0.0,
-        "preferred_range_max": 0.0,
-        "aerial": False,
+        "ai_archetype": "patrol", "attack_type": "melee",
+        "special_ability": "none", "special_ability_cooldown": 5.0,
+        "special_ability_trigger": "timer", "special_ability_hp_threshold": 0.3,
+        "preferred_range_min": 0.0, "preferred_range_max": 0.0, "aerial": False,
     }
 
-
-def _make_soldier() -> dict:
-    e = _default_enemy()
+def _make(kind):
+    e = _default()
+    db = {
+        "soldier": ("soldier", "Soldier", 60, 8, 5, "patrol", "melee",
+                    200, 42, 1.5, [( -80, 0), (80, 0)], 40, 80, "none", 10,
+                    (0.5, 0.5, 0.5), (24, 40), (28, 44)),
+        "ninja": ("ninja", "Ninja", 40, 15, 2, "rusher", "melee",
+                  280, 38, 1.0, [], 60, 140, "spawn_ring", 20,
+                  (0.2, 0.3, 0.8), (20, 38), (24, 42)),
+        "archer": ("archer", "Archer", 35, 12, 2, "ranged", "ranged",
+                   300, 220, 2.0, [], 0, 60, "none", 15,
+                   (0.1, 0.6, 0.2), (20, 36), (24, 40)),
+        "heavy": ("heavy", "Heavy", 200, 20, 15, "tank", "melee",
+                  180, 52, 2.5, [], 0, 50, "charge", 30,
+                  (0.4, 0.2, 0.2), (36, 56), (40, 60)),
+        "floater": ("floater", "Floater", 30, 8, 3, "floater", "ranged",
+                    250, 160, 2.5, [], 0, 70, "spawn_ring", 12,
+                    (0.5, 0.1, 0.6), (20, 20), (24, 24)),
+    }
+    if kind not in db:
+        return e
+    d = db[kind]
     e.update({
-        "enemy_id": "soldier", "display_name": "Soldier",
-        "max_hp": 60, "attack": 8, "defense": 5,
-        "ai_archetype": "patrol", "attack_type": "melee",
-        "detection_radius": 200, "attack_radius": 42,
-        "attack_cooldown": 1.5,
-        "patrol_points": [{"x": -80, "y": 0}, {"x": 80, "y": 0}],
-        "patrol_speed": 40, "chase_speed": 80,
-        "drop_xp": 10,
-        "collision_size": {"x": 24, "y": 40},
-        "hurtbox_size": {"x": 28, "y": 44},
+        "enemy_id": d[0], "display_name": d[1],
+        "max_hp": d[2], "attack": d[3], "defense": d[4],
+        "ai_archetype": d[5], "attack_type": d[6],
+        "detection_radius": d[7], "attack_radius": d[8],
+        "attack_cooldown": d[9],
+        "patrol_points": [{"x": p[0], "y": p[1]} for p in d[10]] if d[10] else [],
+        "patrol_speed": d[11], "chase_speed": d[12],
+        "special_ability": d[13], "drop_xp": d[14],
+        "placeholder_color": {"r": d[15][0], "g": d[15][1], "b": d[15][2]},
+        "collision_size": {"x": d[16][0], "y": d[16][1]},
+        "hurtbox_size": {"x": d[17][0], "y": d[17][1]},
     })
+    if kind == "archer":
+        e["ranged"] = True
+        e["preferred_range_min"], e["preferred_range_max"] = 100, 200
+    if kind == "floater":
+        e["gravity"] = 0
+        e["aerial"] = True
+        e["ranged"] = True
     return e
 
 
-def _make_ninja() -> dict:
-    e = _default_enemy()
-    e.update({
-        "enemy_id": "ninja", "display_name": "Ninja",
-        "max_hp": 40, "attack": 15, "defense": 2,
-        "ai_archetype": "rusher", "attack_type": "melee",
-        "detection_radius": 280, "attack_radius": 38,
-        "attack_cooldown": 1.0,
-        "chase_speed": 140,
-        "special_ability": "spawn_ring",
-        "special_ability_cooldown": 6.0,
-        "placeholder_color": {"r": 0.2, "g": 0.3, "b": 0.8},
-        "drop_xp": 20,
-        "collision_size": {"x": 20, "y": 38},
-        "hurtbox_size": {"x": 24, "y": 42},
-    })
-    return e
-
-
-def _make_archer() -> dict:
-    e = _default_enemy()
-    e.update({
-        "enemy_id": "archer", "display_name": "Archer",
-        "max_hp": 35, "attack": 12, "defense": 2,
-        "ai_archetype": "ranged", "attack_type": "ranged",
-        "ranged": True,
-        "detection_radius": 300, "attack_radius": 220,
-        "attack_cooldown": 2.0,
-        "projectile_scene": "res://scenes/common/projectile.tscn",
-        "projectile_speed": 280,
-        "chase_speed": 60,
-        "preferred_range_min": 100, "preferred_range_max": 200,
-        "placeholder_color": {"r": 0.1, "g": 0.6, "b": 0.2},
-        "drop_xp": 15,
-        "collision_size": {"x": 20, "y": 36},
-        "hurtbox_size": {"x": 24, "y": 40},
-    })
-    return e
-
-
-def _make_heavy() -> dict:
-    e = _default_enemy()
-    e.update({
-        "enemy_id": "heavy", "display_name": "Heavy",
-        "max_hp": 200, "attack": 20, "defense": 15,
-        "ai_archetype": "tank", "attack_type": "melee",
-        "detection_radius": 180, "attack_radius": 52,
-        "attack_cooldown": 2.5,
-        "chase_speed": 50,
-        "special_ability": "charge",
-        "special_ability_cooldown": 8.0,
-        "placeholder_color": {"r": 0.4, "g": 0.2, "b": 0.2},
-        "drop_xp": 30,
-        "sprite_scale": {"x": 2.0, "y": 2.0},
-        "collision_size": {"x": 36, "y": 56},
-        "hurtbox_size": {"x": 40, "y": 60},
-    })
-    return e
-
-
-def _make_floater() -> dict:
-    e = _default_enemy()
-    e.update({
-        "enemy_id": "floater", "display_name": "Floater",
-        "max_hp": 30, "attack": 8, "defense": 3,
-        "gravity": 0, "aerial": True,
-        "ai_archetype": "floater", "attack_type": "ranged",
-        "ranged": True,
-        "detection_radius": 250, "attack_radius": 160,
-        "attack_cooldown": 2.5,
-        "projectile_scene": "res://scenes/common/projectile.tscn",
-        "projectile_speed": 200,
-        "chase_speed": 70,
-        "special_ability": "spawn_ring",
-        "special_ability_cooldown": 5.0,
-        "special_ability_trigger": "timer",
-        "placeholder_color": {"r": 0.5, "g": 0.1, "b": 0.6},
-        "drop_xp": 12,
-        "collision_size": {"x": 20, "y": 20},
-        "hurtbox_size": {"x": 24, "y": 24},
-    })
-    return e
-
-
-def _unique_id(enemies: list, base: str) -> str:
+def _unique_id(enemies, base):
     existing = {e["enemy_id"] for e in enemies}
     if base not in existing:
         return base
@@ -264,12 +205,16 @@ def _unique_id(enemies: list, base: str) -> str:
     return f"{base}_{i}"
 
 
-# ── 编辑器 UI ──
+# ====================================================================
+#  编辑器 UI
+# ====================================================================
 
 class EnemyEditor:
     def __init__(self):
         self.data = EnemyData()
         self.current_id = None
+        self._dark_mode = False
+        self._colors = dict(LIGHT)
 
         self.root = tk.Tk()
         self.root.title("敌人编辑器 — Enemy AI Config Tool")
@@ -278,12 +223,64 @@ class EnemyEditor:
 
         self._build_menu()
         self._build_ui()
+        self._apply_theme()
         self._refresh_list()
         if self.data.enemies:
             self._select(self.data.enemies[0]["enemy_id"])
 
     def run(self):
         self.root.mainloop()
+
+    # ── 主题 ──
+
+    def _toggle_theme(self):
+        self._dark_mode = not self._dark_mode
+        self._colors = dict(DARK if self._dark_mode else LIGHT)
+        self._apply_theme()
+
+    def _apply_theme(self):
+        c = self._colors
+        bg, fg = c["bg"], c["fg"]
+
+        # ttk 样式
+        style = ttk.Style()
+        style.theme_use("clam")
+        style.configure(".", background=bg, foreground=fg, fieldbackground=c["entry"])
+        style.configure("TLabel", background=bg, foreground=fg)
+        style.configure("TFrame", background=bg)
+        style.configure("TLabelframe", background=bg, foreground=fg)
+        style.configure("TLabelframe.Label", background=bg, foreground=fg)
+        style.configure("TEntry", fieldbackground=c["entry"], foreground=c["entry_fg"],
+                         insertcolor=c["entry_fg"])
+        style.configure("TCombobox", fieldbackground=c["entry"], foreground=c["entry_fg"],
+                         arrowcolor=fg)
+        style.map("TCombobox", fieldbackground=[("readonly", c["entry"])])
+        style.configure("TButton", background=c["panel"], foreground=fg)
+        style.map("TButton", background=[("active", c["select"])])
+        style.configure("TPanedWindow", background=bg)
+        style.configure("TSeparator", background=bg)
+        style.configure("Horizontal.TScrollbar", background=c["panel"], troughcolor=c["bg"])
+
+        # 根窗口
+        self.root.configure(bg=bg)
+
+        # 列表
+        if hasattr(self, "listbox"):
+            self.listbox.configure(bg=c["panel"], fg=fg,
+                                    selectbackground=c["select"], selectforeground=fg)
+
+        # 编辑面板画布
+        if hasattr(self, "edit_canvas"):
+            self.edit_canvas.configure(bg=c["canvas_bg"])
+
+        # 摘要
+        if hasattr(self, "summary_text"):
+            self.summary_text.configure(bg=c["text_bg"], fg=c["text_fg"],
+                                         insertbackground=fg)
+
+        # 颜色选择器按钮
+        if hasattr(self, "_color_canvas"):
+            pass  # 保留颜色
 
     # ── 菜单 ──
 
@@ -300,8 +297,13 @@ class EnemyEditor:
         em.add_command(label="导出全部到 Godot", command=self._export_all)
         bar.add_cascade(label="导出", menu=em)
 
+        vm = tk.Menu(bar, tearoff=0)
+        vm.add_command(label="切换深色模式", command=self._toggle_theme)
+        bar.add_cascade(label="视图", menu=vm)
+
         hm = tk.Menu(bar, tearoff=0)
-        hm.add_command(label="关于", command=self._show_about)
+        hm.add_command(label="关于", command=lambda: messagebox.showinfo("关于",
+                        "敌人编辑器 v1.0\n\n用于 Godot 4 EnemyConfig 可视化编辑\n导出 .tres → data/enemies/"))
         bar.add_cascade(label="帮助", menu=hm)
         self.root.config(menu=bar)
 
@@ -311,17 +313,14 @@ class EnemyEditor:
         paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         paned.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
 
-        # 左侧：列表
         left = ttk.Frame(paned, width=200)
         self._build_list_panel(left)
         paned.add(left, weight=0)
 
-        # 中间：编辑面板
         center = ttk.Frame(paned)
         self._build_edit_panel(center)
         paned.add(center, weight=1)
 
-        # 右侧：摘要
         right = ttk.Frame(paned, width=220)
         self._build_summary_panel(right)
         paned.add(right, weight=0)
@@ -346,22 +345,21 @@ class EnemyEditor:
 
     def _build_edit_panel(self, parent):
         canvas = tk.Canvas(parent)
+        self.edit_canvas = canvas
         scroll = ttk.Scrollbar(parent, orient=tk.VERTICAL, command=canvas.yview)
         self.edit_frame = ttk.Frame(canvas)
 
         self.edit_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
         canvas.create_window((0, 0), window=self.edit_frame, anchor="nw")
         canvas.configure(yscrollcommand=scroll.set)
-
         canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scroll.pack(side=tk.RIGHT, fill=tk.Y)
 
-        # 鼠标滚轮支持
         def _on_mousewheel(event):
             canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
         canvas.bind_all("<MouseWheel>", _on_mousewheel)
 
-        self._sections = {}  # section_name -> {frame, widgets}
+        self._sections = {}
         self._build_section("basic", "基础属性", [
             ("display_name", "名称", "entry"),
             ("enemy_id", "ID", "entry"),
@@ -399,21 +397,16 @@ class EnemyEditor:
             ("drop_xp", "掉落 XP", "int"),
         ])
 
-    def _build_section(self, name: str, title: str, fields: list):
+    def _build_section(self, name, title, fields):
         frame = ttk.LabelFrame(self.edit_frame, text=title, padding=8)
         frame.pack(fill=tk.X, padx=8, pady=4)
-
         widgets = {}
         for i, (key, label, kind) in enumerate(fields):
             ttk.Label(frame, text=label).grid(row=i, column=0, sticky="w", padx=(4, 8), pady=2)
-
             if kind == "entry":
                 w = ttk.Entry(frame, width=30)
                 w.grid(row=i, column=1, columnspan=2, sticky="ew", pady=2)
-            elif kind == "float":
-                w = ttk.Entry(frame, width=12)
-                w.grid(row=i, column=1, sticky="w", pady=2)
-            elif kind == "int":
+            elif kind in ("float", "int"):
                 w = ttk.Entry(frame, width=12)
                 w.grid(row=i, column=1, sticky="w", pady=2)
             elif kind == "combo_attack":
@@ -429,58 +422,57 @@ class EnemyEditor:
                 w = ttk.Combobox(frame, values=[v for _, v in TRIGGER_OPTIONS], width=25, state="readonly")
                 w.grid(row=i, column=1, columnspan=2, sticky="w", pady=2)
             elif kind == "color":
-                cf = ttk.Frame(frame)
-                cf.grid(row=i, column=1, columnspan=2, sticky="w", pady=2)
-                w = tk.Canvas(cf, width=24, height=24, highlightthickness=1,
-                              highlightbackground="#888", bg="#808080")
-                w.pack(side=tk.LEFT)
-                w._color = (0.5, 0.5, 0.5)
-                lbl = ttk.Label(cf, text="点击选择")
-                lbl.pack(side=tk.LEFT, padx=4)
-                w._label = lbl
-
-                def _pick_color(ev, cw=w, lb=lbl):
-                    c = colorchooser.askcolor(title="选择颜色",
-                                              initialcolor=(cw._color[0]*255, cw._color[1]*255, cw._color[2]*255))
-                    if c and c[0]:
-                        r, g, b = c[0][0]/255, c[0][1]/255, c[0][2]/255
-                        cw._color = (r, g, b)
-                        cw.configure(bg=_rgb_hex(r, g, b))
-                        lb.config(text=f"({r:.2f}, {g:.2f}, {b:.2f})")
-                        self._on_edit()
-                w.bind("<Button-1>", _pick_color)
-                w._set = lambda c, r2, g2, b2: (c.configure(bg=_rgb_hex(r2, g2, b2)),
-                                                  setattr(c, "_color", (r2, g2, b2)))
+                w = self._build_color_picker(frame, i)
             else:
                 w = ttk.Label(frame, text="?")
                 w.grid(row=i, column=1, sticky="w", pady=2)
-
             widgets[key] = w
-
         frame.columnconfigure(1, weight=1)
         self._sections[name] = {"frame": frame, "widgets": widgets}
-
-        # 绑定编辑事件
         for key, w in widgets.items():
             if isinstance(w, ttk.Entry):
                 w.bind("<KeyRelease>", lambda e, k=key: self._on_edit())
             elif isinstance(w, ttk.Combobox):
                 w.bind("<<ComboboxSelected>>", lambda e, k=key: self._on_edit())
 
+    def _build_color_picker(self, parent, row):
+        cf = ttk.Frame(parent)
+        cf.grid(row=row, column=1, columnspan=2, sticky="w", pady=2)
+        cw = tk.Canvas(cf, width=24, height=24, highlightthickness=1,
+                       highlightbackground="#888", bg="#808080")
+        cw.pack(side=tk.LEFT)
+        cw._color = (0.5, 0.5, 0.5)
+        lbl = ttk.Label(cf, text="点击选择")
+        lbl.pack(side=tk.LEFT, padx=4)
+        cw._label = lbl
+        self._color_canvas = cw
+        def _pick(ev, can=cw, lb=lbl):
+            c = colorchooser.askcolor(title="选择颜色",
+                  initialcolor=(can._color[0]*255, can._color[1]*255, can._color[2]*255))
+            if c and c[0]:
+                r, g, b = c[0][0]/255, c[0][1]/255, c[0][2]/255
+                can._color = (r, g, b)
+                can.configure(bg=_rgb_hex(r, g, b))
+                lb.config(text=f"({r:.2f}, {g:.2f}, {b:.2f})")
+                self._on_edit()
+        cw.bind("<Button-1>", _pick)
+        return cw
+
     def _build_summary_panel(self, parent):
         ttk.Label(parent, text="预览 / 摘要", font=("", 11, "bold")).pack(pady=(4, 2))
         self.summary_text = tk.Text(parent, font=("Consolas", 9), wrap=tk.WORD,
-                                     state=tk.DISABLED, bg="#f5f5f5", padx=4, pady=4)
+                                     state=tk.DISABLED, padx=4, pady=4)
         self.summary_text.pack(fill=tk.BOTH, expand=True, padx=2)
 
-    # ── 列表操作 ──
+    # ── 列表 ──
 
     def _refresh_list(self):
         self.listbox.delete(0, tk.END)
+        icon = {"patrol": "🛡", "rusher": "⚡", "ranged": "🏹",
+                "floater": "◎", "tank": "🔰", "boss": "👑"}
         for e in self.data.enemies:
-            icon = {"patrol": "🛡", "rusher": "⚡", "ranged": "🏹",
-                    "floater": "◎", "tank": "🔰", "boss": "👑"}.get(e.get("ai_archetype", ""), "❓")
-            self.listbox.insert(tk.END, f" {icon} {e['display_name']}")
+            ic = icon.get(e.get("ai_archetype", ""), "❓")
+            self.listbox.insert(tk.END, f" {ic} {e['display_name']}")
         if self.current_id:
             idx = self.data.get_index(self.current_id)
             if idx >= 0:
@@ -494,7 +486,7 @@ class EnemyEditor:
             if 0 <= idx < len(self.data.enemies):
                 self._select(self.data.enemies[idx]["enemy_id"])
 
-    def _select(self, enemy_id: str):
+    def _select(self, enemy_id):
         idx = self.data.get_index(enemy_id)
         if idx < 0:
             return
@@ -530,14 +522,12 @@ class EnemyEditor:
             else:
                 self._clear_ui()
 
-    # ── UI 数据加载 / 保存 ──
+    # ── UI 加载 / 保存 ──
 
-    def _load_into_ui(self, e: dict):
+    def _load_into_ui(self, e):
         w = self._sections["basic"]["widgets"]
-        w["display_name"].delete(0, tk.END)
-        w["display_name"].insert(0, e.get("display_name", ""))
-        w["enemy_id"].delete(0, tk.END)
-        w["enemy_id"].insert(0, e.get("enemy_id", ""))
+        w["display_name"].delete(0, tk.END); w["display_name"].insert(0, e.get("display_name", ""))
+        w["enemy_id"].delete(0, tk.END); w["enemy_id"].insert(0, e.get("enemy_id", ""))
         self._set_float(w["max_hp"], e.get("max_hp", 50))
         self._set_float(w["attack"], e.get("attack", 10))
         self._set_float(w["defense"], e.get("defense", 5))
@@ -550,18 +540,17 @@ class EnemyEditor:
         self._set_float(w["patrol_pause"], e.get("patrol_pause", 1.0))
 
         w = self._sections["attack"]["widgets"]
-        at = e.get("attack_type", "melee")
-        w["attack_type"].set(self._find_label(at, ATTACK_TYPES))
+        w["attack_type"].set(self._label(e.get("attack_type", "melee"), ATTACK_TYPES))
         self._set_float(w["attack_radius"], e.get("attack_radius", 40))
         self._set_float(w["attack_cooldown"], e.get("attack_cooldown", 1.5))
-        w["damage_formula_id"].set(self._find_label(e.get("damage_formula_id", "default"), FORMULA_OPTIONS))
+        w["damage_formula_id"].set(self._label(e.get("damage_formula_id", "default"), FORMULA_OPTIONS))
         self._set_float(w["preferred_range_min"], e.get("preferred_range_min", 0))
         self._set_float(w["preferred_range_max"], e.get("preferred_range_max", 0))
 
         w = self._sections["skill"]["widgets"]
-        w["special_ability"].set(self._find_label(e.get("special_ability", "none"), SKILL_OPTIONS))
+        w["special_ability"].set(self._label(e.get("special_ability", "none"), SKILL_OPTIONS))
         self._set_float(w["special_ability_cooldown"], e.get("special_ability_cooldown", 5.0))
-        w["special_ability_trigger"].set(self._find_label(e.get("special_ability_trigger", "timer"), TRIGGER_OPTIONS))
+        w["special_ability_trigger"].set(self._label(e.get("special_ability_trigger", "timer"), TRIGGER_OPTIONS))
         self._set_float(w["special_ability_hp_threshold"], e.get("special_ability_hp_threshold", 0.3))
 
         w = self._sections["visual"]["widgets"]
@@ -578,41 +567,36 @@ class EnemyEditor:
         w["placeholder_color"]._color = (r, g, b)
         self._set_float(w["drop_xp"], e.get("drop_xp", 10))
 
-    def _collect_from_ui(self) -> dict:
+    def _collect_from_ui(self):
         idx = self.data.get_index(self.current_id)
         if idx < 0:
             return {}
         e = dict(self.data.enemies[idx])
-
         w = self._sections["basic"]["widgets"]
         e["display_name"] = w["display_name"].get()
         e["enemy_id"] = w["enemy_id"].get()
         e["max_hp"] = self._get_float(w["max_hp"], 50)
         e["attack"] = self._get_float(w["attack"], 10)
         e["defense"] = self._get_float(w["defense"], 5)
-
         w = self._sections["movement"]["widgets"]
         e["gravity"] = self._get_float(w["gravity"], 980)
         e["detection_radius"] = self._get_float(w["detection_radius"], 200)
         e["chase_speed"] = self._get_float(w["chase_speed"], 100)
         e["patrol_speed"] = self._get_float(w["patrol_speed"], 60)
         e["patrol_pause"] = self._get_float(w["patrol_pause"], 1.0)
-
         w = self._sections["attack"]["widgets"]
-        e["attack_type"] = self._find_key(w["attack_type"].get(), ATTACK_TYPES)
+        e["attack_type"] = self._key(w["attack_type"].get(), ATTACK_TYPES)
         e["attack_radius"] = self._get_float(w["attack_radius"], 40)
         e["attack_cooldown"] = self._get_float(w["attack_cooldown"], 1.5)
-        e["damage_formula_id"] = self._find_key(w["damage_formula_id"].get(), FORMULA_OPTIONS)
+        e["damage_formula_id"] = self._key(w["damage_formula_id"].get(), FORMULA_OPTIONS)
         e["preferred_range_min"] = self._get_float(w["preferred_range_min"], 0)
         e["preferred_range_max"] = self._get_float(w["preferred_range_max"], 0)
         e["ranged"] = e["attack_type"] in ("ranged", "mixed")
-
         w = self._sections["skill"]["widgets"]
-        e["special_ability"] = self._find_key(w["special_ability"].get(), SKILL_OPTIONS)
+        e["special_ability"] = self._key(w["special_ability"].get(), SKILL_OPTIONS)
         e["special_ability_cooldown"] = self._get_float(w["special_ability_cooldown"], 5.0)
-        e["special_ability_trigger"] = self._find_key(w["special_ability_trigger"].get(), TRIGGER_OPTIONS)
+        e["special_ability_trigger"] = self._key(w["special_ability_trigger"].get(), TRIGGER_OPTIONS)
         e["special_ability_hp_threshold"] = self._get_float(w["special_ability_hp_threshold"], 0.3)
-
         w = self._sections["visual"]["widgets"]
         e["collision_size"] = {"x": self._get_float(w["collision_size_x"], 24),
                                 "y": self._get_float(w["collision_size_y"], 40)}
@@ -621,9 +605,7 @@ class EnemyEditor:
         r, g, b = getattr(w["placeholder_color"], "_color", (0.5, 0.5, 0.5))
         e["placeholder_color"] = {"r": r, "g": g, "b": b}
         e["drop_xp"] = int(self._get_float(w["drop_xp"], 10))
-
         e["aerial"] = e.get("gravity", 980) == 0
-        e["sprite_scale"] = e.get("sprite_scale", {"x": 1.0, "y": 1.0})
         return e
 
     def _on_edit(self):
@@ -636,45 +618,29 @@ class EnemyEditor:
 
     # ── 摘要 ──
 
-    def _update_summary(self, e: dict):
+    def _update_summary(self, e):
         self.summary_text.config(state=tk.NORMAL)
         self.summary_text.delete("1.0", tk.END)
 
         self.summary_text.insert(tk.END, f"{e['display_name']} ({e['enemy_id']})\n", "title")
         self.summary_text.insert(tk.END, "─" * 30 + "\n")
+        self.summary_text.insert(tk.END, f"HP: {e.get('max_hp', 50)}  ATK: {e.get('attack', 10)}  DEF: {e.get('defense', 5)}\n")
 
-        hp = e.get("max_hp", 50)
-        atk = e.get("attack", 10)
-        df = e.get("defense", 5)
-        self.summary_text.insert(tk.END, f"HP: {hp}  ATK: {atk}  DEF: {df}\n")
-
-        archetype = e.get("ai_archetype", "?")
-        archetype_names = {"patrol": "巡逻兵", "rusher": "突击兵", "ranged": "射手",
-                           "floater": "浮游", "tank": "重装", "boss": "Boss"}
-        self.summary_text.insert(tk.END, f"类型: {archetype_names.get(archetype, archetype)}\n")
-
-        at = e.get("attack_type", "melee")
-        at_names = {"melee": "近战", "ranged": "远程", "aoe": "AOE", "mixed": "混合"}
-        self.summary_text.insert(tk.END, f"攻击: {at_names.get(at, at)}\n")
-
-        cd = e.get("attack_cooldown", 1.5)
-        rng = e.get("attack_radius", 40)
-        self.summary_text.insert(tk.END, f"冷却: {cd}s  范围: {rng}px\n")
-
-        spd = e.get("chase_speed", 100)
-        det = e.get("detection_radius", 200)
-        self.summary_text.insert(tk.END, f"速度: {spd}  索敌: {det}px\n")
+        an = {"patrol": "巡逻兵", "rusher": "突击兵", "ranged": "射手", "floater": "浮游", "tank": "重装", "boss": "Boss"}
+        self.summary_text.insert(tk.END, f"类型: {an.get(e.get('ai_archetype', ''), '?')}\n")
+        tn = {"melee": "近战", "ranged": "远程", "aoe": "AOE", "mixed": "混合"}
+        self.summary_text.insert(tk.END, f"攻击: {tn.get(e.get('attack_type', ''), '?')}\n")
+        self.summary_text.insert(tk.END, f"冷却: {e.get('attack_cooldown', 1.5)}s  范围: {e.get('attack_radius', 40)}px\n")
+        self.summary_text.insert(tk.END, f"速度: {e.get('chase_speed', 100)}  索敌: {e.get('detection_radius', 200)}px\n")
 
         skill = e.get("special_ability", "none")
         if skill != "none":
-            skill_names = {"spawn_ring": "弹幕", "summon": "召唤", "charge": "冲锋", "self_destruct": "自爆"}
-            self.summary_text.insert(tk.END, f"技能: {skill_names.get(skill, skill)}\n")
+            sn = {"spawn_ring": "弹幕", "summon": "召唤", "charge": "冲锋", "self_destruct": "自爆"}
+            self.summary_text.insert(tk.END, f"技能: {sn.get(skill, skill)}\n")
 
-        cs = e.get("collision_size", {})
-        hs = e.get("hurtbox_size", {})
+        cs, hs = e.get("collision_size", {}), e.get("hurtbox_size", {})
         self.summary_text.insert(tk.END, f"碰撞: {cs.get('x', 24)}×{cs.get('y', 40)}\n")
         self.summary_text.insert(tk.END, f"受击: {hs.get('x', 28)}×{hs.get('y', 44)}\n")
-
         self.summary_text.insert(tk.END, "\n行为逻辑:\n", "sub")
         self._describe_behavior(e)
 
@@ -682,184 +648,133 @@ class EnemyEditor:
         self.summary_text.tag_config("title", font=("", 10, "bold"))
         self.summary_text.tag_config("sub", font=("", 9, "bold"))
 
-    def _describe_behavior(self, e: dict):
+    def _describe_behavior(self, e):
         arch = e.get("ai_archetype", "patrol")
         lines = []
         if arch == "patrol":
-            lines.append("在路点间巡逻")
-            pp = e.get("patrol_points", [])
-            if pp:
-                lines.append(f"（{len(pp)} 个路点）")
+            lines.append("在路点间巡逻" + (f"（{len(e.get('patrol_points', []))} 个路点）" if e.get('patrol_points') else "（站桩）"))
             lines.append("检测到玩家 → 追击")
         elif arch == "rusher":
             lines.append("直接高速追击玩家")
         elif arch == "ranged":
             lines.append("保持距离远程射击")
             mn, mx = e.get("preferred_range_min", 0), e.get("preferred_range_max", 0)
-            if mx > 0:
-                lines.append(f"最优距离: {mn}~{mx}px")
+            if mx > 0: lines.append(f"最优距离: {mn}~{mx}px")
         elif arch == "floater":
             lines.append("浮空追踪，无视地形")
-        elif arch == "tank":
-            lines.append("高血量站桩，缓慢追击")
-        elif arch == "boss":
-            lines.append("多阶段 Boss 战")
+        elif arch == "tank": lines.append("高血量站桩，缓慢追击")
+        elif arch == "boss": lines.append("多阶段 Boss 战")
         lines.append(f"检测范围: {e.get('detection_radius', 200)}px")
         lines.append(f"攻击范围: {e.get('attack_radius', 40)}px")
         for line in lines:
             self.summary_text.insert(tk.END, f"  • {line}\n")
 
-    # ── 工具函数 ──
+    # ── 工具 ──
 
-    def _set_float(self, widget, val):
-        widget.delete(0, tk.END)
-        widget.insert(0, f"{float(val):g}")
+    def _set_float(self, w, v):
+        w.delete(0, tk.END); w.insert(0, f"{float(v):g}")
 
-    def _get_float(self, widget, default: float) -> float:
-        try:
-            return float(widget.get())
-        except (ValueError, tk.TclError):
-            return default
+    def _get_float(self, w, d):
+        try: return float(w.get())
+        except: return d
 
     @staticmethod
-    def _find_label(key: str, options: list) -> str:
-        for k, v in options:
-            if k == key:
-                return v
-        return options[0][1] if options else ""
+    def _label(key, opts):
+        for k, v in opts:
+            if k == key: return v
+        return opts[0][1] if opts else ""
 
     @staticmethod
-    def _find_key(label: str, options: list) -> str:
-        for k, v in options:
-            if v == label:
-                return k
-        return options[0][0] if options else ""
-
-    # ── 界面清理 ──
+    def _key(label, opts):
+        for k, v in opts:
+            if v == label: return k
+        return opts[0][0] if opts else ""
 
     def _clear_ui(self):
-        for section in self._sections.values():
-            for key, w in section["widgets"].items():
-                if isinstance(w, ttk.Entry):
-                    w.delete(0, tk.END)
-                elif isinstance(w, ttk.Combobox):
-                    w.set("")
+        for sec in self._sections.values():
+            for k, w in sec["widgets"].items():
+                if isinstance(w, ttk.Entry): w.delete(0, tk.END)
+                elif isinstance(w, ttk.Combobox): w.set("")
         self.summary_text.config(state=tk.NORMAL)
         self.summary_text.delete("1.0", tk.END)
         self.summary_text.config(state=tk.DISABLED)
 
-    # ── 导出 ──
+    # ── 导出 / 导入 ──
 
     def _export_current(self):
-        if not self.current_id:
-            messagebox.showinfo("提示", "请先选择一个敌人")
-            return
-        e = self._collect_from_ui()
-        self._do_export(e)
+        if not self.current_id: return messagebox.showinfo("提示", "请先选择一个敌人")
+        self._do_export(self._collect_from_ui())
 
     def _export_all(self):
-        if not messagebox.askyesno("确认导出", f"将全部敌人导出到:\n{EXPORT_DIR}"):
-            return
+        if not messagebox.askyesno("确认", f"导出全部到:\n{EXPORT_DIR}"): return
         os.makedirs(EXPORT_DIR, exist_ok=True)
-        count = 0
-        for e in self.data.enemies:
-            if self._do_export(e, show_msg=False):
-                count += 1
-        messagebox.showinfo("导出完成", f"已导出 {count} 个敌人到:\n{EXPORT_DIR}")
+        c = sum(1 for e in self.data.enemies if self._do_export(e, False))
+        messagebox.showinfo("完成", f"已导出 {c} 个敌人")
 
-    def _do_export(self, e: dict, show_msg: bool = True) -> bool:
+    def _do_export(self, e, show=True):
         try:
             content = export_enemy(e)
-            fname = f"{e['enemy_id']}.tres"
-            fpath = os.path.join(EXPORT_DIR, fname)
-            with open(fpath, "w", encoding="utf-8") as f:
+            os.makedirs(EXPORT_DIR, exist_ok=True)
+            with open(os.path.join(EXPORT_DIR, f"{e['enemy_id']}.tres"), "w", encoding="utf-8") as f:
                 f.write(content)
-            if show_msg:
-                messagebox.showinfo("导出成功", f"已导出: {fpath}")
+            if show: messagebox.showinfo("成功", f"已导出 → {EXPORT_DIR}")
             return True
         except Exception as ex:
-            if show_msg:
-                messagebox.showerror("导出失败", str(ex))
+            if show: messagebox.showerror("失败", str(ex))
             return False
 
-    # ── 导入 ──
-
     def _import_from_godot(self):
-        d = filedialog.askdirectory(title="选择 data/enemies 目录", initialdir=EXPORT_DIR)
-        if not d:
-            return
+        d = filedialog.askdirectory(title="选择 data/enemies", initialdir=EXPORT_DIR)
+        if not d: return
         imported = 0
         for fn in os.listdir(d):
-            if fn.endswith(".tres"):
-                try:
-                    e = self._parse_tres(os.path.join(d, fn))
-                    if e and e.get("enemy_id"):
-                        existing = self.data.get_index(e["enemy_id"])
-                        if existing >= 0:
-                            self.data.enemies[existing] = e
-                        else:
-                            self.data.enemies.append(e)
-                        imported += 1
-                except Exception:
-                    pass
-        if imported > 0:
-            self.data.save()
-            self._refresh_list()
-            if self.data.enemies:
-                self._select(self.data.enemies[0]["enemy_id"])
-            messagebox.showinfo("导入完成", f"从 {d} 导入了 {imported} 个敌人")
+            if not fn.endswith(".tres"): continue
+            try:
+                e = self._parse_tres(os.path.join(d, fn))
+                if e and e.get("enemy_id"):
+                    idx = self.data.get_index(e["enemy_id"])
+                    if idx >= 0: self.data.enemies[idx] = e
+                    else: self.data.enemies.append(e)
+                    imported += 1
+            except Exception:
+                pass
+        if imported:
+            self.data.save(); self._refresh_list()
+            if self.data.enemies: self._select(self.data.enemies[0]["enemy_id"])
+            messagebox.showinfo("完成", f"导入了 {imported} 个敌人")
         else:
-            messagebox.showinfo("导入完成", "未找到可导入的敌人配置")
+            messagebox.showinfo("完成", "未找到可导入的配置")
 
-    def _parse_tres(self, path: str) -> dict:
-        """简易 .tres 解析器，提取 EnemyConfig 字段"""
-        e = _default_enemy()
+    def _parse_tres(self, path):
+        e = _default()
         with open(path, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
-                if "=" not in line:
-                    continue
-                key, _, val = line.partition("=")
-                key = key.strip()
-                val = val.strip()
-                if key == "enemy_id":
-                    e["enemy_id"] = val.strip("\"")
-                elif key == "display_name":
-                    e["display_name"] = val.strip("\"")
-                elif key in ("max_hp", "attack", "defense", "gravity", "detection_radius",
-                             "attack_radius", "attack_cooldown", "projectile_speed",
-                             "patrol_speed", "chase_speed", "invulnerability_time",
-                             "death_delay", "patrol_pause", "drop_xp"):
-                    try:
-                        e[key] = float(val)
-                    except ValueError:
-                        pass
-                elif key == "ranged":
-                    e["ranged"] = val == "true"
-                elif key == "placeholder_color":
-                    parts = val.strip("()").split(",")
-                    if len(parts) >= 3:
-                        e["placeholder_color"] = {"r": float(parts[0]), "g": float(parts[1]), "b": float(parts[2])}
-                elif key in ("collision_size", "hurtbox_size", "sprite_scale", "sprite_offset"):
-                    parts = val.strip("()").split(",")
-                    if len(parts) >= 2:
-                        e[key] = {"x": float(parts[0].strip()), "y": float(parts[1].strip())}
-                elif key == "damage_formula_id":
-                    e["damage_formula_id"] = val.strip("\"")
-                elif key == "projectile_scene":
-                    e["projectile_scene"] = val.strip("\"")
+                if "=" not in line: continue
+                k, _, v = line.partition("=")
+                k, v = k.strip(), v.strip()
+                if k == "enemy_id": e["enemy_id"] = v.strip("\"")
+                elif k == "display_name": e["display_name"] = v.strip("\"")
+                elif k in ("max_hp", "attack", "defense", "gravity", "detection_radius",
+                           "attack_radius", "attack_cooldown", "projectile_speed",
+                           "patrol_speed", "chase_speed", "invulnerability_time",
+                           "death_delay", "patrol_pause", "drop_xp"):
+                    try: e[k] = float(v)
+                    except: pass
+                elif k == "ranged": e["ranged"] = v == "true"
+                elif k == "placeholder_color":
+                    p = v.strip("()").split(",")
+                    if len(p) >= 3: e["placeholder_color"] = {"r": float(p[0]), "g": float(p[1]), "b": float(p[2])}
+                elif k in ("collision_size", "hurtbox_size", "sprite_scale", "sprite_offset"):
+                    p = v.strip("()").split(",")
+                    if len(p) >= 2: e[k] = {"x": float(p[0].strip()), "y": float(p[1].strip())}
+                elif k == "damage_formula_id": e["damage_formula_id"] = v.strip("\"")
         return e
 
-    def _show_about(self):
-        messagebox.showinfo("关于", "敌人编辑器 v1.0\n\n用于 Godot 4 EnemyConfig 的可视化编辑\n\n导出为 .tres 格式，直接放入 data/enemies/")
 
-
-def _rgb_hex(r: float, g: float, b: float) -> str:
+def _rgb_hex(r, g, b):
     return f"#{int(r*255):02x}{int(g*255):02x}{int(b*255):02x}"
 
 
-# ── 启动 ──
-
 if __name__ == "__main__":
-    app = EnemyEditor()
-    app.run()
+    EnemyEditor().run()
