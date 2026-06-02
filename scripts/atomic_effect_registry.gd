@@ -192,7 +192,6 @@ static func _shield(context: Dictionary, params: Dictionary) -> bool:
 	var damage_reduction = params.get("damage_reduction", 0.5)
 	if caster.has_method("apply_shield"):
 		caster.apply_shield(duration, damage_reduction)
-	else:
 		EventBus.story_flag_changed.emit("shield_applied", {"duration": duration, "damage_reduction": damage_reduction})
 	return true
 
@@ -288,7 +287,6 @@ static func _camera_shake(context: Dictionary, params: Dictionary) -> bool:
 	var camera = caster.get_viewport().get_camera_2d()
 	if camera and camera.has_method("shake"):
 		camera.shake(intensity, duration)
-	else:
 	return true
 
 static func _spawn_ring(context: Dictionary, params: Dictionary) -> bool:

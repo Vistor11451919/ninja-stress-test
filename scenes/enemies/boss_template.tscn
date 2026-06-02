@@ -46,16 +46,15 @@ script = ExtResource("7")
 [node name="PhaseManager" type="Node" parent="AI"]
 script = ExtResource("10")
 
-[node name="Visuals" type="Node" parent="."]
 
-[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+[node name="Sprite2D" type="Sprite2D" parent="."]
 centered = true
 scale = Vector2(2, 2)
 
-[node name="VisualController" type="Node" parent="Visuals"]
+[node name="VisualController" type="Node" parent="."]
 script = ExtResource("9")
 
-[node name="NameLabel" type="Label" parent="Visuals"]
+[node name="NameLabel" type="Label" parent="."]
 position = Vector2(0, -48)
 horizontal_alignment = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -65,25 +64,24 @@ theme_override_constants/outline_size = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("1")
 
-[node name="Components" type="Node" parent="."]
 
-[node name="Hurtbox" type="Area2D" parent="Components"]
+[node name="Hurtbox" type="Area2D" parent="."]
 script = ExtResource("2")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Components/Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 shape = SubResource("2")
 
-[node name="Hitbox" type="Area2D" parent="Components"]
+[node name="Hitbox" type="Area2D" parent="."]
 monitoring = false
 script = ExtResource("3")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Components/Hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
 disabled = true
 shape = SubResource("3")
 
-[node name="DetectionArea" type="Area2D" parent="Components"]
+[node name="DetectionArea" type="Area2D" parent="."]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Components/DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
 shape = SubResource("4")
 
 [node name="ArenaLock" type="Area2D" parent="."]

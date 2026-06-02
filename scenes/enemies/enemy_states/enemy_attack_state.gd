@@ -62,9 +62,9 @@ func _ranged_attack(enemy):
 	dir.y = 0.0
 	if dir == Vector2.ZERO:
 		dir = Vector2(enemy.facing_direction, 0)
+	get_tree().current_scene.add_child(proj)
 	if proj.has_method("launch"):
 		proj.launch(dir, enemy.config.projectile_speed, enemy.entity_id, enemy.config.attack)
-	get_tree().current_scene.add_child(proj)
 
 func _disable_hitbox(enemy):
 	if not is_instance_valid(enemy):

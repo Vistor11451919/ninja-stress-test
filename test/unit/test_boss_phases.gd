@@ -34,7 +34,7 @@ func _make_boss(phases: Array[BossPhaseConfig]):
 	# 添加 HPLabel — boss 模板缺少该节点而 EnemyBase._ready() 需要它
 	var hp_label = Label.new()
 	hp_label.name = "HPLabel"
-	boss.get_node("Visuals").add_child(hp_label)
+	boss.add_child(hp_label)
 	add_child_autofree(boss)
 	await _frames()
 	return { boss = boss, pm = boss.phase_manager }
@@ -266,7 +266,7 @@ func test_no_phases_does_not_crash():
 	boss.phase_manager = pm
 	var hp_label = Label.new()
 	hp_label.name = "HPLabel"
-	boss.get_node("Visuals").add_child(hp_label)
+	boss.add_child(hp_label)
 	add_child_autofree(boss)
 	await _frames()
 	assert_eq(pm.current_phase, -1, "无阶段时 current_phase 应为 -1")
@@ -278,7 +278,7 @@ func test_boss_without_phases_still_works():
 	boss.phase_manager = pm
 	var hp_label = Label.new()
 	hp_label.name = "HPLabel"
-	boss.get_node("Visuals").add_child(hp_label)
+	boss.add_child(hp_label)
 	add_child_autofree(boss)
 	await _frames()
 	assert_eq(pm.phases.size(), 0, "默认 phases 应为空")

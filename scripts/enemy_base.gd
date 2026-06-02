@@ -17,12 +17,12 @@ var _attack_cooldown: float = 0.0
 var _invulnerable: bool = false
 
 @onready var _sm = $AI/StateMachine
-@onready var _sprite: Sprite2D = $Visuals/Sprite2D
-@onready var _visual: VisualController = $Visuals/VisualController
-@onready var _hurtbox = $Components/Hurtbox
-@onready var _hitbox = $Components/Hitbox
-@onready var _detection: Area2D = $Components/DetectionArea
-@onready var _hp_label: Label = $Visuals/HPLabel
+@onready var _sprite: Sprite2D = $Sprite2D
+@onready var _visual: VisualController = $VisualController
+@onready var _hurtbox = $Hurtbox
+@onready var _hitbox = $Hitbox
+@onready var _detection: Area2D = $DetectionArea
+@onready var _hp_label: Label = $HPLabel
 
 
 func _ready():
