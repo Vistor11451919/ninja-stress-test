@@ -13,3 +13,4 @@ desktop.ini
 *.code-workspace
 .vscode/
 .idea/
+__pycache__/
