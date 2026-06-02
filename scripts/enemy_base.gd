@@ -132,6 +132,8 @@ func _set_invulnerable(val: bool):
 
 
 func _update_hp_display():
+	if _hp_label:
+		_hp_label.text = "%.0f/%.0f" % [hp, max_hp]
 	_visual.add_mark("hp_display", 1, {"text": "%.0f/%.0f" % [hp, max_hp]})
 
 
