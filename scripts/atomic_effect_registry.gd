@@ -85,6 +85,7 @@ static func _damage_area(context: Dictionary, params: Dictionary) -> bool:
 			var parent = collider.get_parent()
 			if parent and parent.has_method("take_damage"):
 				EventBus.damage_dealt.emit(caster_id, parent.get("entity_id", 0), damage, {"element": element})
+				parent.take_damage(damage, caster_id, {"element": element})
 	return true
 
 static func _apply_buff(context: Dictionary, params: Dictionary) -> bool:
