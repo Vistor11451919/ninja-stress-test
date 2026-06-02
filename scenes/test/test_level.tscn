@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c531iv5w4fh71" path="res://scenes/test/test_level.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/templates/enemy_template.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://c2asec4cow0sh" path="res://scenes/enemies/templates/enemy_template.tscn" id="3"]
 [ext_resource type="Resource" path="res://data/enemies/soldier.tres" id="4"]
 [ext_resource type="Resource" path="res://data/enemies/ninja.tres" id="5"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6"]
@@ -38,17 +38,21 @@ position = Vector2(500, 296)
 config = ExtResource("4")
 
 [node name="Ninja" parent="." unique_id=1885799532 instance=ExtResource("3")]
+visible = false
 position = Vector2(700, 296)
 config = ExtResource("5")
 
 [node name="Archer" parent="." unique_id=1409455885 instance=ExtResource("3")]
+visible = false
 position = Vector2(900, 296)
 config = ExtResource("6")
 
 [node name="Heavy" parent="." unique_id=1348548690 instance=ExtResource("3")]
+visible = false
 position = Vector2(400, 196)
 config = ExtResource("7")
 
 [node name="Floater" parent="." unique_id=1183997228 instance=ExtResource("3")]
+visible = false
 position = Vector2(826, 148)
 config = ExtResource("8")
