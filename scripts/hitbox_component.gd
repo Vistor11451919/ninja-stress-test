@@ -32,3 +32,7 @@ func _on_area_entered(area: Area2D):
 		return
 
 	EventBus.damage_dealt.emit(caster_id, hurtbox.entity_id, final_damage, data_packet)
+	# 对目标实体实际应用伤害（取 WorldManager 查实体，调 take_damage）
+	var target = WorldManager.get_entity(hurtbox.entity_id)
+	if target and target.has_method("take_damage"):
+		target.take_damage(final_damage, caster_id, data_packet)
