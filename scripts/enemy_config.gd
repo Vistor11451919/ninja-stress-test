@@ -26,6 +26,11 @@ extends Resource
 @export var projectile_scene: PackedScene = null
 @export var projectile_speed: float = 300.0
 
+## 子弹是否追踪玩家（homing）
+@export var homing: bool = false
+## 追踪强度（转向速率，越大转弯越猛）
+@export var homing_strength: float = 2.0
+
 ## 伤害公式
 @export var damage_formula_id: String = "default"
 

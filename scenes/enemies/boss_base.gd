@@ -27,6 +27,10 @@ func _ready():
 func _physics_process(delta: float):
 	super._physics_process(delta)
 
+func _update_hp_display():
+	if _hp_label:
+		_hp_label.text = "%s: %.0f/%.0f" % [boss_name, hp, max_hp]
+
 func take_damage(final_damage: float, caster_id: int, data_packet: Dictionary):
 	if _has_died or _invulnerable:
 		return
@@ -62,7 +66,7 @@ func trigger_arena_lock():
 		for child in arena_lock_area.get_children():
 			if child is CollisionShape2D or child is CollisionPolygon2D:
 				child.disabled = false
-	if config and config.attributes.has("arena_limit_left"):
+	if config and "attributes" in config and config.attributes.has("arena_limit_left"):
 		CameraManager.lock_boss_zone(Rect2(
 			config.attributes.get("arena_limit_left", -1000.0),
 			config.attributes.get("arena_limit_top", -1000.0),
@@ -88,6 +92,7 @@ func _die():
 		MapManager.unlock_region(unlock_region_on_defeat)
 
 func _die_cleanup():
+	_die()  # 确保 Boss 击败逻辑执行（记录击败、解锁区域等）
 	WorldManager.unregister_entity(entity_id)
 	for item_id in reward_on_defeat:
 		EventBus.item_collected.emit(item_id, 1)

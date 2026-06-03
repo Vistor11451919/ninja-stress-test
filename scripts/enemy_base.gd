@@ -52,8 +52,6 @@ func _apply_config():
 
 	if config.sprite_texture:
 		_sprite.texture = config.sprite_texture
-	else:
-		_sprite.texture = _make_placeholder(config.display_name)
 	_sprite.centered = true
 	_sprite.scale = config.sprite_scale
 	_sprite.position = config.sprite_offset
@@ -159,13 +157,3 @@ func move_toward_target(target_pos: Vector2, speed: float) -> float:
 func _die_cleanup():
 	WorldManager.unregister_entity(entity_id)
 	queue_free()
-
-
-func _make_placeholder(_name_hint: String) -> ImageTexture:
-	var color = config.placeholder_color if config else Color(0.5, 0.5, 0.5)
-	var sz = config.collision_size * config.sprite_scale
-	var w = max(1, int(sz.x))
-	var h = max(1, int(sz.y))
-	var img = Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(color)
-	return ImageTexture.create_from_image(img)

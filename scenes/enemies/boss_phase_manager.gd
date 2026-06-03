@@ -47,8 +47,8 @@ func enter_phase(phase_index: int):
 	if boss and boss.has_method("set_attack_rate_multiplier"):
 		boss.set_attack_rate_multiplier(config.attack_rate_multiplier)
 
-func _on_health_changed(_entity_id: int, _old_hp: float, new_hp: float, boss_id: int):
-	if boss_id != boss.entity_id:
+func _on_health_changed(entity_id: int, _old_hp: float, new_hp: float, _boss_id: int):
+	if entity_id != boss.entity_id:
 		return
 	if not boss or not is_instance_valid(boss):
 		return

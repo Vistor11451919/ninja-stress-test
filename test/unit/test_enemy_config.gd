@@ -43,6 +43,7 @@ func test_floater_config_loads():
 	if cfg:
 		assert_eq(cfg.enemy_id, "floater")
 		assert_eq(cfg.gravity, 0)
+		assert_true(cfg.homing, "floater 子弹应追踪玩家")
 
 
 func test_enemy_template_instantiates():
@@ -51,3 +52,33 @@ func test_enemy_template_instantiates():
 	var enemy = scene.instantiate()
 	assert_not_null(enemy)
 	assert_is(enemy, load("res://scripts/enemy_base.gd"), "应继承 EnemyBase")
+
+func test_boss_config_loads():
+	var cfg = load("res://data/enemies/test_boss.tres") as EnemyConfig
+	assert_not_null(cfg, "test_boss.tres 应可加载")
+	if cfg:
+		assert_eq(cfg.enemy_id, "test_boss")
+		assert_eq(cfg.max_hp, 200, "Boss HP 应为 200")
+		assert_eq(cfg.attack, 15, "Boss ATK 应为 15")
+		assert_false(cfg.ranged, "Boss 基础为近战，远程通过阶段攻击模式控制")
+
+func test_boss_phase_configs_load():
+	var calm = load("res://data/enemies/boss_phase_calm.tres") as BossPhaseConfig
+	assert_not_null(calm)
+	if calm:
+		assert_eq(calm.phase_name, "Calm")
+		assert_eq(calm.health_threshold, 1.0)
+
+	var angry = load("res://data/enemies/boss_phase_angry.tres") as BossPhaseConfig
+	assert_not_null(angry)
+	if angry:
+		assert_eq(angry.phase_name, "Angry")
+		assert_eq(angry.health_threshold, 0.7)
+		assert_eq(angry.weakness_element, "fire")
+
+	var frenzy = load("res://data/enemies/boss_phase_frenzy.tres") as BossPhaseConfig
+	assert_not_null(frenzy)
+	if frenzy:
+		assert_eq(frenzy.phase_name, "Frenzy")
+		assert_eq(frenzy.health_threshold, 0.3)
+		assert_eq(frenzy.move_speed_multiplier, 1.6)

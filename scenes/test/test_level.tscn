@@ -7,7 +7,12 @@
 [ext_resource type="Resource" path="res://data/enemies/ninja.tres" id="5"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6"]
 [ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="7"]
-[ext_resource type="Resource" path="res://data/enemies/floater.tres" id="8"]
+[ext_resource type="Resource" uid="uid://c1v834uo6r105" path="res://data/enemies/floater.tres" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_template.tscn" id="9"]
+[ext_resource type="Resource" path="res://data/enemies/test_boss.tres" id="10"]
+[ext_resource type="Resource" path="res://data/enemies/boss_phase_calm.tres" id="11"]
+[ext_resource type="Resource" path="res://data/enemies/boss_phase_angry.tres" id="12"]
+[ext_resource type="Resource" path="res://data/enemies/boss_phase_frenzy.tres" id="13"]
 
 [sub_resource type="RectangleShape2D" id="1"]
 size = Vector2(4000, 32)
@@ -34,21 +39,26 @@ shape = SubResource("ground2")
 position = Vector2(200, 296)
 
 [node name="Soldier" parent="." unique_id=997004983 instance=ExtResource("3")]
-position = Vector2(500, 296)
+position = Vector2(580, 599)
 config = ExtResource("4")
 
 [node name="Ninja" parent="." unique_id=1885799532 instance=ExtResource("3")]
-position = Vector2(5000, 5000)
+position = Vector2(2249, 718)
 config = ExtResource("5")
 
 [node name="Archer" parent="." unique_id=1409455885 instance=ExtResource("3")]
-position = Vector2(5200, 5000)
+position = Vector2(1629, 687)
 config = ExtResource("6")
 
 [node name="Heavy" parent="." unique_id=1348548690 instance=ExtResource("3")]
-position = Vector2(5400, 5000)
+position = Vector2(1087, 626)
 config = ExtResource("7")
 
 [node name="Floater" parent="." unique_id=1183997228 instance=ExtResource("3")]
-position = Vector2(5600, 5000)
+position = Vector2(-67, 813)
 config = ExtResource("8")
+
+[node name="Boss" parent="." unique_id=1319398844 instance=ExtResource("9")]
+position = Vector2(2470, 162)
+boss_name = "Test Boss"
+config = ExtResource("10")

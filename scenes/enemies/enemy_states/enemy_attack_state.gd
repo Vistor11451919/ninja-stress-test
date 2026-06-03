@@ -12,7 +12,10 @@ func enter(_prev_state: String, _params: Dictionary = {}):
 	_locked_dir = enemy.facing_direction
 	_timer = 0.0
 
-	if enemy.config and enemy.config.ranged:
+	var use_ranged = enemy.config and enemy.config.ranged
+	if not use_ranged and "_current_attack_patterns" in enemy:
+		use_ranged = "projectile" in enemy._current_attack_patterns
+	if use_ranged:
 		_duration = 0.3
 		_ranged_attack(enemy)
 	else:
@@ -64,7 +67,9 @@ func _ranged_attack(enemy):
 		dir = Vector2(enemy.facing_direction, 0)
 	get_tree().current_scene.add_child(proj)
 	if proj.has_method("launch"):
-		proj.launch(dir, enemy.config.projectile_speed, enemy.entity_id, enemy.config.attack)
+		var homing_target = enemy.player_entity if enemy.config and enemy.config.homing else null
+		proj.launch(dir, enemy.config.projectile_speed, enemy.entity_id, enemy.config.attack,
+			homing_target, enemy.config.homing_strength if enemy.config else 2.0)
 
 func _disable_hitbox(enemy):
 	if not is_instance_valid(enemy):
