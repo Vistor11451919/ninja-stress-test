@@ -17,7 +17,6 @@ func _ready():
 		if art:
 			arts.append(art)
 	if arts.is_empty():
-		# 回退：手动加载
 		var ids = [
 			"shuriken", "heal", "flare", "ice_shard", "wind_slash",
 			"razor_ring", "teleport", "explosion", "healing_aura",
@@ -30,8 +29,6 @@ func _ready():
 
 	_art_resources = arts
 	_build_ui()
-
-	# 初始发送选择
 	_update_player_art()
 
 
@@ -51,7 +48,8 @@ func _build_ui():
 	for i in range(_art_resources.size()):
 		var art = _art_resources[i]
 		var btn = Button.new()
-		btn.text = "%d: %s" % [(i + 1) % 10, art.get("art_name", "?")]
+		var art_name = _res_str(art, "art_name", "?")
+		btn.text = "%d: %s" % [(i + 1) % 10, art_name]
 		btn.custom_minimum_size = Vector2(70, 32)
 		btn.size = Vector2(70, 32)
 		if i == _selected_index:
@@ -60,7 +58,6 @@ func _build_ui():
 		hbox.add_child(btn)
 		_art_buttons.append(btn)
 
-	# 查克拉显示
 	var chakra_label = Label.new()
 	chakra_label.name = "ChakraLabel"
 	chakra_label.text = "Chakra: " + str(DataManager.get_attr("chakra", 0))
@@ -70,7 +67,6 @@ func _build_ui():
 
 func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
-		# 数字键 1-9, 0 → 索引 0-9
 		var key_idx = -1
 		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
 			key_idx = event.keycode - KEY_1
@@ -100,15 +96,23 @@ func _update_ui():
 
 
 func _update_player_art():
-	# 更新 UI 提示
 	var art = _art_resources[_selected_index] if _art_resources.size() > 0 else null
-	var name_label = get_node_or_null("ArtPanel/ArtHBox")
-	if name_label and art:
-		var art_name = art.get("art_name", "?")
-		var cost = art.get("chakra_cost", 0)
-		print("  选中忍术: %s (查克拉: %d)" % [art_name, cost])
+	if art:
+		var art_name = _res_str(art, "art_name", "?")
+		var cost = _res_float(art, "chakra_cost", 0)
+		print("  选中忍术: %s (查克拉: %d)" % [art_name, int(cost)])
 
-	# 更新查克拉显示
 	var cl = get_node_or_null("ChakraLabel")
 	if cl:
 		cl.text = "Chakra: " + str(DataManager.get_attr("chakra", 0))
+
+
+# Resource.get() 在 Godot 4 不支持默认值
+func _res_str(r: Resource, key: String, dflt: String = "") -> String:
+	var v = r.get(key)
+	return str(v) if v != null else dflt
+
+
+func _res_float(r: Resource, key: String, dflt: float = 0.0) -> float:
+	var v = r.get(key)
+	return float(v) if v != null else dflt
