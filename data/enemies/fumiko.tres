@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_7rwi3"]
+
+[resource]
+script = ExtResource("1_7rwi3")
+enemy_id = "fumiko"
+display_name = "Fumiko"
+attack = 12.0
+defense = 4.0
+detection_radius = 260.0
+attack_radius = 42.0
+attack_cooldown = 1.2
+chase_speed = 130.0
+invulnerability_time = 0.25
+death_delay = 0.35
+sprite_scale = Vector2(1.2, 1.2)
+collision_size = Vector2(22, 38)
+hurtbox_size = Vector2(26, 42)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_8lmhq"]
+
+[resource]
+script = ExtResource("1_8lmhq")
+enemy_id = "shinobi"
+display_name = "Shinobi"
+max_hp = 55.0
+attack = 16.0
+defense = 6.0
+detection_radius = 300.0
+attack_radius = 42.0
+attack_cooldown = 1.0
+chase_speed = 150.0
+invulnerability_time = 0.2
+death_delay = 0.3
+sprite_scale = Vector2(1.1, 1.1)
+collision_size = Vector2(20, 38)
+hurtbox_size = Vector2(24, 42)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_4uar8"]
+
+[resource]
+script = ExtResource("1_4uar8")
+enemy_id = "necromancer"
+display_name = "Necromancer"
+max_hp = 45.0
+attack = 8.0
+defense = 3.0
+detection_radius = 280.0
+attack_radius = 180.0
+attack_cooldown = 2.8
+chase_speed = 65.0
+invulnerability_time = 0.2
+death_delay = 0.4
+sprite_scale = Vector2(1.2, 1.2)
+collision_size = Vector2(22, 38)
+hurtbox_size = Vector2(26, 42)

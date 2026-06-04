@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_4vmu1"]
+
+[resource]
+script = ExtResource("1_4vmu1")
+enemy_id = "oni"
+display_name = "Oni"
+max_hp = 200.0
+attack = 18.0
+defense = 12.0
+detection_radius = 220.0
+attack_radius = 48.0
+attack_cooldown = 2.0
+chase_speed = 70.0
+invulnerability_time = 0.4
+death_delay = 0.7
+sprite_scale = Vector2(1.8, 1.8)
+collision_size = Vector2(34, 52)
+hurtbox_size = Vector2(38, 56)

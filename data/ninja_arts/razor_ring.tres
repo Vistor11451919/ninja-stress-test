@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NinjaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art.gd" id="1_2c0yp"]
+
+[resource]
+script = ExtResource("1_2c0yp")
+art_id = "razor_ring"
+art_name = "Razor Ring"
+category = 1
+cooldown = 3.0
+chakra_cost = 14
+cast_time = 0.3
+data_packet = {
+"timeline": "res://data/ninja_arts/timelines/razor_ring_timeline.tres"
+}

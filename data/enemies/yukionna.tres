@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_v6gfe"]
+
+[resource]
+script = ExtResource("1_v6gfe")
+enemy_id = "yukionna"
+display_name = "Yuki-onna"
+max_hp = 60.0
+detection_radius = 260.0
+attack_radius = 200.0
+attack_cooldown = 2.2
+chase_speed = 60.0
+death_delay = 0.4
+sprite_scale = Vector2(1.2, 1.2)
+collision_size = Vector2(22, 40)
+hurtbox_size = Vector2(26, 44)

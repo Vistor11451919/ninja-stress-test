@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_c2esi"]
+
+[resource]
+script = ExtResource("1_c2esi")
+enemy_id = "lantern"
+display_name = "Lantern"
+max_hp = 25.0
+attack = 8.0
+defense = 3.0
+gravity = 0.0
+ranged = true
+detection_radius = 250.0
+attack_radius = 160.0
+attack_cooldown = 2.0
+chase_speed = 70.0
+invulnerability_time = 0.2
+death_delay = 0.3
+sprite_scale = Vector2(1.2, 1.2)
+collision_size = Vector2(22, 22)
+hurtbox_size = Vector2(26, 26)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NinjaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art.gd" id="1_rcfpv"]
+
+[resource]
+script = ExtResource("1_rcfpv")
+art_id = "wind_slash"
+art_name = "Wind Slash"
+element = 3
+category = 1
+cooldown = 2.0
+cast_time = 0.25
+data_packet = {
+"timeline": "res://data/ninja_arts/timelines/wind_slash_timeline.tres"
+}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NinjaArtTimeline" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art_timeline.gd" id="1_l82nv"]
+[ext_resource type="Script" path="res://scripts/skill_step.gd" id="2_cnqed"]
+
+[sub_resource type="Resource" id="Resource_dmljj"]
+script = ExtResource("2_cnqed")
+effect_id = "spawn_projectile"
+params = {
+&"damage": 10,
+&"scene": "res://scenes/common/projectile.tscn",
+&"speed": 350
+}
+
+[resource]
+script = ExtResource("1_l82nv")
+timeline_id = "ice_shard_timeline"
+steps = Array[ExtResource("2_cnqed")]([SubResource("Resource_dmljj")])

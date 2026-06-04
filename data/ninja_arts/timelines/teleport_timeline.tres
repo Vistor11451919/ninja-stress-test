@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NinjaArtTimeline" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art_timeline.gd" id="1_auvcs"]
+[ext_resource type="Script" path="res://scripts/skill_step.gd" id="2_vp162"]
+
+[sub_resource type="Resource" id="Resource_7g03r"]
+script = ExtResource("2_vp162")
+effect_id = "teleport"
+params = {
+&"distance": 120
+}
+
+[resource]
+script = ExtResource("1_auvcs")
+timeline_id = "teleport_timeline"
+steps = Array[ExtResource("2_vp162")]([SubResource("Resource_7g03r")])

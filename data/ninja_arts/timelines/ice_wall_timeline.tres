@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NinjaArtTimeline" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art_timeline.gd" id="1_0x40r"]
+[ext_resource type="Script" path="res://scripts/skill_step.gd" id="2_rjgnj"]
+
+[sub_resource type="Resource" id="Resource_bjmub"]
+script = ExtResource("2_rjgnj")
+effect_id = "aoe_field"
+params = {
+&"duration": 4.0,
+&"height": 100,
+&"width": 20
+}
+
+[resource]
+script = ExtResource("1_0x40r")
+timeline_id = "ice_wall_timeline"
+steps = Array[ExtResource("2_rjgnj")]([SubResource("Resource_bjmub")])

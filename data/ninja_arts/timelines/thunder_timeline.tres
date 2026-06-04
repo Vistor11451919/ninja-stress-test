@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NinjaArtTimeline" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art_timeline.gd" id="1_ctuvr"]
+[ext_resource type="Script" path="res://scripts/skill_step.gd" id="2_rvug7"]
+
+[sub_resource type="Resource" id="Resource_rcdg5"]
+script = ExtResource("2_rvug7")
+effect_id = "damage_area"
+params = {
+&"damage": 25,
+&"element": "lightning",
+&"radius": 40
+}
+
+[resource]
+script = ExtResource("1_ctuvr")
+timeline_id = "thunder_timeline"
+steps = Array[ExtResource("2_rvug7")]([SubResource("Resource_rcdg5")])

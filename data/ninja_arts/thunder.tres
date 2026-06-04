@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NinjaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art.gd" id="1_h0ca0"]
+
+[resource]
+script = ExtResource("1_h0ca0")
+art_id = "thunder"
+art_name = "Thunder"
+element = 4
+category = 1
+cooldown = 3.5
+chakra_cost = 18
+cast_time = 0.4
+data_packet = {
+"timeline": "res://data/ninja_arts/timelines/thunder_timeline.tres"
+}

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NinjaArtTimeline" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art_timeline.gd" id="1_kdjox"]
+[ext_resource type="Script" path="res://scripts/skill_step.gd" id="2_fqpsg"]
+
+[sub_resource type="Resource" id="Resource_smf43"]
+script = ExtResource("2_fqpsg")
+effect_id = "spawn_ring"
+params = {
+&"count": 8,
+&"damage": 6,
+&"radius": 60,
+&"speed": 300
+}
+
+[resource]
+script = ExtResource("1_kdjox")
+timeline_id = "razor_ring_timeline"
+steps = Array[ExtResource("2_fqpsg")]([SubResource("Resource_smf43")])

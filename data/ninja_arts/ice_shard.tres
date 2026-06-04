@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NinjaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art.gd" id="1_41rs7"]
+
+[resource]
+script = ExtResource("1_41rs7")
+art_id = "ice_shard"
+art_name = "Ice Shard"
+element = 2
+category = 1
+cooldown = 2.0
+cast_time = 0.2
+data_packet = {
+"timeline": "res://data/ninja_arts/timelines/ice_shard_timeline.tres"
+}

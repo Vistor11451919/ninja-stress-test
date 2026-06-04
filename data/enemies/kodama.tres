@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_adbhc"]
+
+[resource]
+script = ExtResource("1_adbhc")
+enemy_id = "kodama"
+display_name = "Kodama"
+max_hp = 80.0
+attack = 6.0
+defense = 8.0
+attack_radius = 30.0
+attack_cooldown = 3.0
+chase_speed = 40.0
+sprite_scale = Vector2(1.4, 1.4)
+collision_size = Vector2(28, 44)
+hurtbox_size = Vector2(32, 48)

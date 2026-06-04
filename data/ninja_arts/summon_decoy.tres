@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NinjaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art.gd" id="1_twclx"]
+
+[resource]
+script = ExtResource("1_twclx")
+art_id = "summon_decoy"
+art_name = "Summon Decoy"
+element = 6
+category = 6
+cooldown = 3.0
+chakra_cost = 12
+cast_time = 0.3
+data_packet = {
+"timeline": "res://data/ninja_arts/timelines/summon_decoy_timeline.tres"
+}

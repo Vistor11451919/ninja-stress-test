@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NinjaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ninja_art.gd" id="1_6fsxo"]
+
+[resource]
+script = ExtResource("1_6fsxo")
+art_id = "ice_wall"
+art_name = "Ice Wall"
+element = 2
+category = 8
+cooldown = 4.0
+chakra_cost = 14
+cast_time = 0.4
+data_packet = {
+"timeline": "res://data/ninja_arts/timelines/ice_wall_timeline.tres"
+}
