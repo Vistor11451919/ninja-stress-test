@@ -27,7 +27,8 @@ var _ninja_art_cooldowns: Dictionary = {}
 @onready var _visual: VisualController = $VisualController
 @onready var _hurtbox = $Hurtbox
 @onready var _hitbox = $Hitbox
-@onready var _detection: Area2D = $DetectionArea
+@onready var _detection: Area2D = $ChaseRange if has_node("ChaseRange") else $DetectionArea
+@onready var _attack_range: Area2D = $AttackRange if has_node("AttackRange") else null
 @onready var _hp_label: Label = $HPLabel
 
 
@@ -42,6 +43,9 @@ func _ready():
 
 	_detection.body_entered.connect(_on_detection_body_entered)
 	_detection.body_exited.connect(_on_detection_body_exited)
+
+	if _attack_range:
+		_attack_range.body_entered.connect(_on_attack_range_entered)
 
 	_sm.init("Patrol")
 	_update_hp_display()
@@ -73,6 +77,13 @@ func _apply_config():
 	var detect_shape = _detection.get_node("CollisionShape2D").shape as CircleShape2D
 	if detect_shape and config.detection_radius > 0:
 		detect_shape.radius = config.detection_radius
+
+	# 攻击范围圈
+	if _attack_range:
+		var atk_shape = _attack_range.get_node("CollisionShape2D").shape as CircleShape2D
+		if atk_shape and config.attack_radius > 0:
+			atk_shape.radius = config.attack_radius
+
 	# 头顶名字标签（已存在时不重复添加，如 Boss 模板自带 NameLabel）
 	if not _visual.get_parent().has_node("NameLabel"):
 		var name_label = Label.new()
@@ -150,6 +161,16 @@ func _on_detection_body_exited(body: Node):
 	if body.is_in_group("player"):
 		player_detected = false
 		player_entity = null
+
+## 玩家进入攻击范围圈 → 立即尝试攻击
+func _on_attack_range_entered(body: Node):
+	if not body.is_in_group("player"):
+		return
+	if not player_detected:
+		return
+	# 如果当前在 Chase 状态且可以攻击，直接切 Attack
+	if _sm.get_current_state_name() == "Chase" and can_attack():
+		_sm.transition_to("Attack")
 
 
 # 向目标位置移动（供 Patrol/Chase 调用）

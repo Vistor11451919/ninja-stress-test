@@ -23,6 +23,9 @@ size = Vector2(30, 17)
 [sub_resource type="CircleShape2D" id="4"]
 radius = 200.0
 
+[sub_resource type="CircleShape2D" id="5"]
+radius = 40.0
+
 [node name="EnemyBase" type="CharacterBody2D" unique_id=1913479498]
 script = ExtResource("1")
 
@@ -81,7 +84,12 @@ disabled = true
 
 [node name="NavigationAgent" type="NavigationAgent2D" parent="."]
 
-[node name="DetectionArea" type="Area2D" parent="." unique_id=1974774152]
+[node name="ChaseRange" type="Area2D" parent="." unique_id=1974774152]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1959126493]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChaseRange" unique_id=1959126493]
 shape = SubResource("4")
+
+[node name="AttackRange" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackRange"]
+shape = SubResource("5")

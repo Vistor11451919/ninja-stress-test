@@ -23,6 +23,8 @@ size = Vector2(52, 68)
 size = Vector2(60, 40)
 
 [sub_resource type="CircleShape2D" id="4"]
+[sub_resource type="CircleShape2D" id="5"]
+radius = 50.0
 radius = 300.0
 
 [node name="BossBase" type="CharacterBody2D"]
@@ -95,9 +97,14 @@ disabled = true
 shape = SubResource("3")
 
 [node name="NavigationAgent" type="NavigationAgent2D" parent="."]
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="ChaseRange" type="Area2D" parent="."]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChaseRange"]
+
+[node name="AttackRange" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackRange"]
+shape = SubResource("5")]
 shape = SubResource("4")
 
 [node name="ArenaLock" type="Area2D" parent="."]
