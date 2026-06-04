@@ -21,6 +21,7 @@ var _invulnerable: bool = false
 var _current_timeline_executor: TimelineExecutor = null
 var _ninja_art_cooldowns: Dictionary = {}
 
+@onready var _nav: NavigationAgent2D = $NavigationAgent if has_node("NavigationAgent") else null
 @onready var _sm = $AI/StateMachine
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _visual: VisualController = $VisualController

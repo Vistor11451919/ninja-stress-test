@@ -6,10 +6,10 @@ const LANTERN_MON = preload("res://scenes/test/lantern_monitor.gd")
 const ART_SEL = preload("res://scenes/test/ninja_art_selector.gd")
 
 func _ready():
+	_setup_navigation()
 	AbilityRegistry.unlock_all()
 	DataManager.set_attr("chakra", DataManager.get_attr("max_chakra", 50.0))
 
-	# 装备所有 12 种忍术
 	var arts = [
 		"shuriken", "heal", "flare", "ice_shard", "wind_slash",
 		"razor_ring", "teleport", "explosion", "healing_aura",
@@ -27,7 +27,6 @@ func _ready():
 
 	await get_tree().process_frame
 
-	# 提灯怪监视器
 	for child in get_children():
 		if child is EnemyBase and child.config and child.config.enemy_id == "lantern":
 			var mon = LANTERN_MON.new()
@@ -36,11 +35,59 @@ func _ready():
 			print("  [Lantern监视器] 就绪")
 			break
 
-	# Tengu Boss 阶段配置
 	for child in get_children():
 		if child is BossBase:
 			_setup_tengu(child)
 			break
+
+
+func _setup_navigation():
+	## 创建 NavigationRegion2D，覆盖全关卡
+	var region = NavigationRegion2D.new()
+	region.name = "NavigationRegion"
+
+	var poly = NavigationPolygon.new()
+	var margin = 64.0
+	var level_w = 6400.0
+	var level_top = 100.0
+	var level_bottom = 720.0
+
+	# 外边框：从 level_top 到 Ground 下方
+	var bounds = PackedVector2Array([
+		Vector2(-margin, level_top),
+		Vector2(level_w + margin, level_top),
+		Vector2(level_w + margin, level_bottom),
+		Vector2(-margin, level_bottom),
+	])
+	poly.add_outline(bounds)
+
+	# 障碍物轮廓（平台 + 地面）— 顺时针 = 掏洞
+	var obstacles = [
+		# Ground: 中心 (600,640) 尺寸 6400x32 → 左上(-2600, 624) 右下(3800, 656)
+		Rect2(600 - 3200, 640 - 16, 6400, 32),
+		# Platform1: 中心 (300,480) 尺寸 200x16
+		Rect2(300 - 100, 480 - 8, 200, 16),
+		# Platform2: 中心 (1000,400) 尺寸 300x16
+		Rect2(1000 - 150, 400 - 8, 300, 16),
+		# Platform3: 中心 (2000,460) 尺寸 300x16
+		Rect2(2000 - 150, 460 - 8, 300, 16),
+		# Platform4: 中心 (3000,380) 尺寸 300x16
+		Rect2(3000 - 150, 380 - 8, 300, 16),
+	]
+	for r in obstacles:
+		var hole = PackedVector2Array([
+			Vector2(r.position.x - 4, r.position.y - 4),
+			Vector2(r.position.x + r.size.x + 4, r.position.y - 4),
+			Vector2(r.position.x + r.size.x + 4, r.position.y + r.size.y + 4),
+			Vector2(r.position.x - 4, r.position.y + r.size.y + 4),
+		])
+		poly.add_outline(hole)
+
+	poly.make_polygons_from_outlines()
+	region.navigation_polygon = poly
+	add_child(region)
+	print("  [导航] NavigationRegion 就绪")
+
 
 func _setup_tengu(boss: BossBase):
 	var pm: BossPhaseManager = boss.phase_manager

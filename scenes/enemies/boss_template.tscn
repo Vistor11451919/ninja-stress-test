@@ -94,6 +94,7 @@ script = ExtResource("3")
 disabled = true
 shape = SubResource("3")
 
+[node name="NavigationAgent" type="NavigationAgent2D" parent="."]
 [node name="DetectionArea" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
