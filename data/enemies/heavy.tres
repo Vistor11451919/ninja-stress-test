@@ -17,7 +17,6 @@ attack_cooldown = 2.5
 invulnerability_time = 0.5
 chase_speed = 50.0
 death_delay = 0.8
-drop_xp = 30
 sprite_scale = Vector2(2.0, 2.0)
 collision_size = Vector2(30, 48)
 hurtbox_size = Vector2(34, 52)

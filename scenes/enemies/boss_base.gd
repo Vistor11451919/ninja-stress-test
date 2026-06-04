@@ -24,9 +24,6 @@ func _ready():
 	if _hp_label:
 		_hp_label.text = "%s: %.0f/%.0f" % [boss_name, hp, max_hp]
 
-func _physics_process(delta: float):
-	super._physics_process(delta)
-
 func _update_hp_display():
 	if _hp_label:
 		_hp_label.text = "%s: %.0f/%.0f" % [boss_name, hp, max_hp]
@@ -66,13 +63,6 @@ func trigger_arena_lock():
 		for child in arena_lock_area.get_children():
 			if child is CollisionShape2D or child is CollisionPolygon2D:
 				child.disabled = false
-	if config and "attributes" in config and config.attributes.has("arena_limit_left"):
-		CameraManager.lock_boss_zone(Rect2(
-			config.attributes.get("arena_limit_left", -1000.0),
-			config.attributes.get("arena_limit_top", -1000.0),
-			config.attributes.get("arena_limit_right", 2000.0),
-			config.attributes.get("arena_limit_bottom", 2000.0)
-		))
 	if defeat_dialogue:
 		CutsceneManager.play(defeat_dialogue)
 

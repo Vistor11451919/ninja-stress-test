@@ -7,9 +7,9 @@ func test_soldier_config_loads():
 	assert_not_null(cfg, "soldier.tres 应可加载")
 	if cfg:
 		assert_eq(cfg.enemy_id, "soldier")
-		assert_eq(cfg.max_hp, 60)
-		assert_eq(cfg.attack, 8)
-		assert_eq(cfg.defense, 5)
+		assert_eq(cfg.max_hp, 60.0)
+		assert_eq(cfg.attack, 8.0)
+		assert_eq(cfg.defense, 5.0)
 
 
 func test_ninja_config_loads():
@@ -17,7 +17,7 @@ func test_ninja_config_loads():
 	assert_not_null(cfg)
 	if cfg:
 		assert_eq(cfg.enemy_id, "ninja")
-		assert_eq(cfg.chase_speed, 140)
+		assert_eq(cfg.chase_speed, 140.0)
 
 
 func test_heavy_config_loads():
@@ -25,7 +25,7 @@ func test_heavy_config_loads():
 	assert_not_null(cfg)
 	if cfg:
 		assert_eq(cfg.enemy_id, "heavy")
-		assert_eq(cfg.max_hp, 200)
+		assert_eq(cfg.max_hp, 200.0)
 		assert_false(cfg.ranged)
 
 
@@ -42,7 +42,7 @@ func test_floater_config_loads():
 	assert_not_null(cfg)
 	if cfg:
 		assert_eq(cfg.enemy_id, "floater")
-		assert_eq(cfg.gravity, 0)
+		assert_eq(cfg.gravity, 0.0)
 		assert_true(cfg.homing, "floater 子弹应追踪玩家")
 
 
@@ -50,6 +50,8 @@ func test_enemy_template_instantiates():
 	var scene = load("res://scenes/enemies/templates/enemy_template.tscn")
 	assert_not_null(scene)
 	var enemy = scene.instantiate()
+	add_child_autofree(enemy)
+	await get_tree().process_frame
 	assert_not_null(enemy)
 	assert_is(enemy, load("res://scripts/enemy_base.gd"), "应继承 EnemyBase")
 
@@ -58,8 +60,8 @@ func test_boss_config_loads():
 	assert_not_null(cfg, "test_boss.tres 应可加载")
 	if cfg:
 		assert_eq(cfg.enemy_id, "test_boss")
-		assert_eq(cfg.max_hp, 200, "Boss HP 应为 200")
-		assert_eq(cfg.attack, 15, "Boss ATK 应为 15")
+		assert_eq(cfg.max_hp, 200.0, "Boss HP 应为 200")
+		assert_eq(cfg.attack, 15.0, "Boss ATK 应为 15")
 		assert_false(cfg.ranged, "Boss 基础为近战，远程通过阶段攻击模式控制")
 
 func test_boss_phase_configs_load():

@@ -31,14 +31,14 @@ func test_projectile_moves_in_launch_direction():
 	var proj = _make_projectile(Vector2.ZERO)
 	proj.launch(Vector2.RIGHT, 300.0, 1, 10.0)
 	await _frames(15)  # 15 frames = ~0.25s, speed 300 → ~75px
-	assert_gt(proj.global_position.x, 50, "平射子弹应向右移动")
-	assert_almost_eq(proj.global_position.y, 0, 2.0, "平射子弹 Y 应几乎不动")
+	assert_gt(proj.global_position.x, 50.0, "平射子弹应向右移动")
+	assert_almost_eq(proj.global_position.y, 0.0, 2.0, "平射子弹 Y 应几乎不动")
 
 func test_projectile_launched_left_flips_sprite():
 	var proj = _make_projectile(Vector2.ZERO)
 	proj.launch(Vector2.LEFT, 300.0, 1, 10.0)
 	await _frames(15)
-	assert_lt(proj.global_position.x, -50, "向左发射应向左移动")
+	assert_lt(proj.global_position.x, -50.0, "向左发射应向左移动")
 
 func test_projectile_speed_affects_movement():
 	var fast = _make_projectile(Vector2.ZERO)
@@ -66,8 +66,8 @@ func test_homing_projectile_turns_toward_target():
 	await _frames(30)
 
 	# 追踪弹应已从向上转向为向右下
-	assert_gt(proj.global_position.x, 60, "追踪弹应收敛到目标 X 方向")
-	assert_gt(proj.global_position.y, 0, "追踪弹从 Y 负转向 Y 正")
+	assert_gt(proj.global_position.x, 60.0, "追踪弹应收敛到目标 X 方向")
+	assert_gt(proj.global_position.y, 0.0, "追踪弹从 Y 负转向 Y 正")
 
 func test_homing_projectile_follows_moving_target():
 	var proj = _make_projectile(Vector2.ZERO)
@@ -80,7 +80,7 @@ func test_homing_projectile_follows_moving_target():
 	target.global_position = Vector2(120, 80)
 	await _frames(25)
 
-	assert_gt(proj.global_position.y, 30, "追踪弹应跟随目标下移")
+	assert_gt(proj.global_position.y, 30.0, "追踪弹应跟随目标下移")
 
 func test_homing_projectile_different_strength():
 	# 弱追踪应向目标方向缓慢偏转
@@ -105,8 +105,8 @@ func test_no_homing_when_target_null():
 	proj.launch(Vector2.UP, 300.0, 1, 10.0, null, 10.0)
 	await _frames(20)
 
-	assert_lt(proj.global_position.y, -80, "无 target 时即使 homing_strength 很大也应继续向上")
-	assert_almost_eq(proj.global_position.x, 0, 2.0, "X 不应移动")
+	assert_lt(proj.global_position.y, -80.0, "无 target 时即使 homing_strength 很大也应继续向上")
+	assert_almost_eq(proj.global_position.x, 0.0, 2.0, "X 不应移动")
 
 # =============================================================================
 # 3. 颜色区分

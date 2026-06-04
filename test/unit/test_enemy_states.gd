@@ -60,8 +60,8 @@ func test_enemy_has_all_states():
 func test_config_applied_to_enemy():
 	var enemy = _make_enemy()
 	await _frames()
-	assert_eq(enemy.hp, 60, "HP 应来自 config")
-	assert_eq(enemy.max_hp, 60, "max_hp 应来自 config")
+	assert_eq(enemy.hp, 60.0, "HP 应来自 config")
+	assert_eq(enemy.max_hp, 60.0, "max_hp 应来自 config")
 
 func test_enemy_take_damage_reduces_hp():
 	var enemy = _make_enemy()
@@ -93,7 +93,7 @@ func test_patrol_moves_toward_first_waypoint():
 	await _frames()
 	# soldier patrol_points[0] = Vector2(-80, 0) → 应向左移动
 	await _frames(3)
-	assert_lt(e.velocity.x, 0, "应向左移向第一个路点")
+	assert_lt(e.velocity.x, 0.0, "应向左移向第一个路点")
 
 func test_patrol_waypoint_right_positive_velocity():
 	var cfg = SOLDIER_CFG.duplicate()
@@ -101,14 +101,14 @@ func test_patrol_waypoint_right_positive_velocity():
 	cfg.patrol_points.append(Vector2(100, 0))
 	var e = _make_enemy(cfg)
 	await _frames(3)
-	assert_gt(e.velocity.x, 0, "路点在右侧时应向右移动")
+	assert_gt(e.velocity.x, 0.0, "路点在右侧时应向右移动")
 
 func test_patrol_with_empty_waypoints_idles():
 	var cfg = SOLDIER_CFG.duplicate()
 	cfg.patrol_points.clear()
 	var e = _make_enemy(cfg)
 	await _frames(5)
-	assert_almost_eq(e.velocity.x, 0, 1.0, "无路点时应站桩减速到 0")
+	assert_almost_eq(e.velocity.x, 0.0, 1.0, "无路点时应站桩减速到 0")
 
 func test_patrol_applies_patrol_speed():
 	var cfg = SOLDIER_CFG.duplicate()
@@ -132,7 +132,7 @@ func test_patrol_waits_at_waypoint():
 		await get_tree().physics_frame
 		if abs(e.velocity.x) < 1.0 and abs(e.global_position.x - e.spawn_position.x) > 10:
 			break  # 已到达并停止
-	assert_almost_eq(e.velocity.x, 0, 5.0, "到达路点后应停止（等待）")
+	assert_almost_eq(e.velocity.x, 0.0, 5.0, "到达路点后应停止（等待）")
 
 func test_patrol_cycles_to_next_waypoint():
 	# 验证 Patrol 循环到下一个路点
@@ -144,7 +144,7 @@ func test_patrol_cycles_to_next_waypoint():
 	cfg.patrol_pause = 0.0
 	var e = _make_enemy(cfg)
 	await _frames(3)
-	assert_gt(e.velocity.x, 0, "第一路点在右侧")
+	assert_gt(e.velocity.x, 0.0, "第一路点在右侧")
 	# 等待足够帧数到达并转向
 	for _i in range(40):
 		await get_tree().physics_frame
@@ -157,7 +157,7 @@ func test_patrol_cycles_to_next_waypoint():
 		assert_almost_eq(e.global_position.x, e.spawn_position.x + 50, 10.0,
 			"应接近第一个路点")
 	else:
-		assert_lt(e.velocity.x, 0, "循环到第二个路点后应向左移动")
+		assert_lt(e.velocity.x, 0.0, "循环到第二个路点后应向左移动")
 
 func test_patrol_detects_player_and_transitions_to_chase():
 	var e = _make_enemy()
@@ -171,11 +171,11 @@ func test_patrol_detects_player_and_transitions_to_chase():
 func test_patrol_gravity_applied():
 	var e = _make_enemy(FLOATER_CFG)
 	await _frames(5)
-	assert_eq(e.velocity.y, 0, "floater 重力为 0 不应下落")
+	assert_eq(e.velocity.y, 0.0, "floater 重力为 0 不应下落")
 
 	var e2 = _make_enemy(SOLDIER_CFG)
 	await _frames(5)
-	assert_gt(e2.velocity.y, 0, "普通敌人应受重力影响下落（Y 正方向为下）")
+	assert_gt(e2.velocity.y, 0.0, "普通敌人应受重力影响下落（Y 正方向为下）")
 
 # =============================================================================
 # 3. Chase 状态
@@ -187,14 +187,14 @@ func test_chase_moves_toward_player():
 	_setup_player_for(e, 100.0)
 	await _frames(3)
 	assert_eq(e._sm.get_current_state_name(), "Chase")
-	assert_gt(e.velocity.x, 0, "玩家在右侧时应向右移动")
+	assert_gt(e.velocity.x, 0.0, "玩家在右侧时应向右移动")
 
 func test_chase_moves_toward_player_left():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, -100.0)
 	await _frames(3)
-	assert_lt(e.velocity.x, 0, "玩家在左侧时应向左移动")
+	assert_lt(e.velocity.x, 0.0, "玩家在左侧时应向左移动")
 
 func test_chase_faces_player():
 	var e = _make_enemy()
@@ -369,7 +369,7 @@ func test_hurt_stops_horizontal_velocity():
 	e.velocity = Vector2(200, 0)
 	e.take_damage(5, 1, {})
 	await _frames()
-	assert_almost_eq(e.velocity.x, 0, 1.0, "受击后水平速度应归零")
+	assert_almost_eq(e.velocity.x, 0.0, 1.0, "受击后水平速度应归零")
 
 func test_hurt_applies_gravity():
 	var e = _make_enemy(SOLDIER_CFG)
@@ -464,7 +464,7 @@ func test_die_called_once_only():
 	await _frames()
 	assert_eq(e._sm.get_current_state_name(), "Die")
 	e.take_damage(10, 1, {})
-	assert_eq(e.hp, 0, "死亡后 HP=0 不应再变化")
+	assert_eq(e.hp, 0.0, "死亡后 HP=0 不应再变化")
 
 func test_die_death_delay_triggers_cleanup():
 	var cfg = SOLDIER_CFG.duplicate()
@@ -488,23 +488,23 @@ func test_die_death_delay_triggers_cleanup():
 func test_ninja_config_values():
 	var e = _make_enemy(NINJA_CFG)
 	await _frames()
-	assert_eq(e.hp, 40)
-	assert_eq(e.max_hp, 40)
-	assert_eq(e.get_stat("attack"), 15)
-	assert_eq(e.get_stat("defense"), 2)
+	assert_eq(e.hp, 40.0)
+	assert_eq(e.max_hp, 40.0)
+	assert_eq(e.get_stat("attack"), 15.0)
+	assert_eq(e.get_stat("defense"), 2.0)
 
 func test_heavy_config_values():
 	var e = _make_enemy(HEAVY_CFG)
 	await _frames()
-	assert_eq(e.hp, 200)
-	assert_eq(e.max_hp, 200)
-	assert_eq(e.get_stat("attack"), 20)
-	assert_eq(e.get_stat("defense"), 15)
+	assert_eq(e.hp, 200.0)
+	assert_eq(e.max_hp, 200.0)
+	assert_eq(e.get_stat("attack"), 20.0)
+	assert_eq(e.get_stat("defense"), 15.0)
 
 func test_floater_no_gravity():
 	var e = _make_enemy(FLOATER_CFG)
 	await _frames(10)
-	assert_eq(e.velocity.y, 0, "floater 重力为 0")
+	assert_eq(e.velocity.y, 0.0, "floater 重力为 0")
 
 func test_archer_ranged_flag():
 	var e = _make_enemy(ARCHER_CFG)
@@ -538,13 +538,13 @@ func test_multiple_damage_accumulates():
 	await _frames(25)
 	e.take_damage(10, 1, {})
 	await _frames()
-	assert_eq(e.hp, 10, "HP=40, 三次 10 伤害后应剩 10")
+	assert_eq(e.hp, 10.0, "HP=40, 三次 10 伤害后应剩 10")
 
 func test_overkill_sets_hp_to_zero():
 	var e = _make_enemy(SOLDIER_CFG)
 	await _frames()
 	e.take_damage(100, 1, {})
-	assert_eq(e.hp, 0, "过量伤害应使 HP 归零")
+	assert_eq(e.hp, 0.0, "过量伤害应使 HP 归零")
 
 func test_detection_body_exited_clears_player():
 	var e = _make_enemy()
@@ -560,8 +560,8 @@ func test_move_toward_target_sets_facing():
 	var e = _make_enemy()
 	await _frames()
 	e.move_toward_target(e.global_position + Vector2(100, 0), 50.0)
-	assert_gt(e.velocity.x, 0, "目标在右侧速度应为正")
+	assert_gt(e.velocity.x, 0.0, "目标在右侧速度应为正")
 	assert_eq(e.facing_direction, 1, "目标在右侧应朝右")
 	e.move_toward_target(e.global_position + Vector2(-100, 0), 50.0)
-	assert_lt(e.velocity.x, 0, "目标在左侧速度应为负")
+	assert_lt(e.velocity.x, 0.0, "目标在左侧速度应为负")
 	assert_eq(e.facing_direction, -1, "目标在左侧应朝左")

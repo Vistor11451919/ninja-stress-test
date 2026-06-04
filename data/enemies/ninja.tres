@@ -19,7 +19,6 @@ patrol_speed = 60.0
 chase_speed = 140.0
 invulnerability_time = 0.2
 death_delay = 0.4
-drop_xp = 20
 sprite_scale = Vector2(1.2, 1.2)
 collision_size = Vector2(20, 38)
 hurtbox_size = Vector2(24, 42)

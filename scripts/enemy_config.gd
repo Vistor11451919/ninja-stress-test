@@ -51,9 +51,6 @@ extends Resource
 ## 占位颜色（_make_placeholder 用）
 @export var placeholder_color: Color = Color(0.5, 0.5, 0.5)
 
-## 掉落
-@export var drop_xp: int = 10
-
 ## 视觉
 @export var sprite_texture: Texture2D = null
 @export var sprite_scale: Vector2 = Vector2(1, 1)

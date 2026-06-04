@@ -22,7 +22,6 @@ homing_strength = 3.0
 chase_speed = 70.0
 invulnerability_time = 0.2
 death_delay = 0.3
-drop_xp = 12
 sprite_scale = Vector2(1.2, 1.2)
 collision_size = Vector2(20, 20)
 hurtbox_size = Vector2(24, 24)
