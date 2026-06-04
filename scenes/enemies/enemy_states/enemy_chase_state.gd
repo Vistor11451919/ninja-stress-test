@@ -51,41 +51,41 @@ func _floating_chase(enemy, target: Node, delta: float, atk: float):
 	# 目标 Y = 玩家头顶 120px
 	_float_target_y = target.global_position.y - 120.0
 
-	# X 轴：保持水平距离在 attack_radius 附近
 	var dx = target.global_position.x - enemy.global_position.x
-	var range_padding = atk * 0.6
-	var speed = enemy.config.chase_speed if enemy.config else 70.0
-
-	# Y 轴：向目标高度移动
 	var dy = _float_target_y - enemy.global_position.y
-	var float_speed = speed * 0.6 if enemy.config else 40.0
-	var move_vertically = abs(dy) > 10.0
+	var speed = enemy.config.chase_speed if enemy.config else 70.0
+	var float_speed = speed * 0.6
 
-	# 探测器：垂直方向是否有障碍物阻挡
-	var will_collide_vertically = false
-	if move_vertically:
-		var test = enemy.move_and_collide(Vector2(0, sign(dy) * 8), true, true, false)
-		will_collide_vertically = test != null
+	# 碰撞探测（前后各 16px 用于检测平台边缘）
+	var test_v = enemy.move_and_collide(Vector2(0, sign(dy) * 16), true, true, false)
+	var test_h = enemy.move_and_collide(Vector2(sign(dx) * 16, 0), true, true, false)
+	var blocked_v = test_v != null
+	var blocked_h = test_h != null
 
-	if move_vertically and will_collide_vertically:
-		# 垂直方向被平台挡住 → 优先水平移动绕行
+	# ---- 绕障逻辑 ----
+	if blocked_v:
+		# 垂直被挡：全力水平移动找缺口，不停 Y 方向但减半
 		enemy.velocity.x = dir_x * speed * 1.5
-		enemy.velocity.y = 0
-	elif move_vertically:
-		enemy.velocity.y = sign(dy) * float_speed
-		if abs(dx) > range_padding:
-			enemy.velocity.x = dir_x * speed
-		else:
-			enemy.velocity.x = move_toward(enemy.velocity.x, 0, 200 * delta)
+		enemy.velocity.y = sign(dy) * float_speed * 0.5
+	elif blocked_h:
+		# 水平被挡（墙/平台侧面）：上升绕过去
+		enemy.velocity.x = 0
+		enemy.velocity.y = -float_speed
 	else:
-		# Y 已到位，微调水平
-		enemy.velocity.y = move_toward(enemy.velocity.y, 0, 100 * delta)
-		if abs(dx) > range_padding:
+		# 无障碍：正常追击
+		# X 轴保持攻击范围
+		if abs(dx) > atk * 0.6:
 			enemy.velocity.x = dir_x * speed
 		else:
 			enemy.velocity.x = move_toward(enemy.velocity.x, 0, 200 * delta)
 
-	# 攻击范围内 → 攻击
+		# Y 轴追目标高度
+		if abs(dy) > 10.0:
+			enemy.velocity.y = sign(dy) * float_speed
+		else:
+			enemy.velocity.y = move_toward(enemy.velocity.y, 0, 100 * delta)
+
+	# 攻击判定
 	var dist = enemy.global_position.distance_to(target.global_position)
 	if dist <= atk and enemy.can_attack():
 		_sm.transition_to("Attack")
