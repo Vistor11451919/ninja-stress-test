@@ -85,7 +85,7 @@ position = Vector2(2141, 1024)
 config = ExtResource("8")
 
 [node name="Fumiko" parent="." unique_id=1564517640 instance=ExtResource("3")]
-position = Vector2(500, 551)
+position = Vector2(-167, 873)
 config = ExtResource("6")
 
 [node name="Shinobi" parent="." unique_id=2143366399 instance=ExtResource("3")]
@@ -93,7 +93,7 @@ position = Vector2(2941, 1024)
 config = ExtResource("13")
 
 [node name="Oni" parent="." unique_id=463985479 instance=ExtResource("3")]
-position = Vector2(3441, 1024)
+position = Vector2(655, 523)
 config = ExtResource("7")
 
 [node name="Tengu" parent="." unique_id=1089373004 instance=ExtResource("4")]
