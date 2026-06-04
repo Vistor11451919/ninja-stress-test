@@ -1,18 +1,21 @@
 extends Node
 
-## Lantern 监视器 — 观察 Lantern 浮空行为 + 射击 + 状态切换
+## Lantern 监视器 — 完整追踪：状态/HP/位置/速度/碰撞/障碍
 
 var _target: Node = null
 var _last_state: String = ""
 var _last_hp: float = -1.0
-var _last_pos_y: float = 0.0
+var _last_pos: Vector2 = Vector2.ZERO
+var _last_vel: Vector2 = Vector2.ZERO
 var _player: Node = null
+var _frame: int = 0
 
 func watch(enemy: Node):
 	_target = enemy
 	_last_state = _get_state()
 	_last_hp = enemy.hp
-	_last_pos_y = enemy.global_position.y
+	_last_pos = enemy.global_position
+	_last_vel = enemy.velocity
 	_print_header()
 
 	if EventBus.damage_dealt.is_connected(_on_damage_dealt):
@@ -22,7 +25,6 @@ func watch(enemy: Node):
 		EventBus.entity_health_changed.disconnect(_on_health_changed)
 	EventBus.entity_health_changed.connect(_on_health_changed)
 
-	# 找到玩家
 	for child in get_tree().get_nodes_in_group("player"):
 		_player = child
 		break
@@ -35,42 +37,62 @@ func _get_state() -> String:
 func _print_header():
 	var cfg = _target.config
 	print("═══════════════════════════════════════════")
-	print("  Lantern: entity_id=%d" % _target.entity_id)
-	print("  HP: %.0f/%.0f  ATK: %.0f  重力: %.0f" % [_target.hp, _target.max_hp,
-		cfg.attack if cfg else 0, cfg.gravity if cfg else 980])
-	print("  位置: (%.0f, %.0f)" % [_target.global_position.x, _target.global_position.y])
+	print("  Lantern: eid=%d  HP=%d/%d  ATK=%d" % [
+		_target.entity_id, _target.hp, _target.max_hp, cfg.attack if cfg else 0])
+	print("  重力=%.0f  chase_speed=%d  detection=%.0f" % [
+		cfg.gravity if cfg else 0, cfg.chase_speed if cfg else 70, cfg.detection_radius if cfg else 250])
 	print("───────────────────────────────────────────")
 
 func _process(_delta):
+	_frame += 1
 	if not _target or not is_instance_valid(_target):
 		if _target:
-			print("  ═══ Lantern 已击败 ═══")
+			print("  ═══ 死亡 (eid=%d) ═══" % _target.entity_id)
 			_target = null
 		return
 
-	# 状态变化
 	var cur = _get_state()
 	if cur != _last_state:
-		print("  [状态] %s -> %s" % [_last_state, cur])
+		print("  [%06d] 状态: %s → %s" % [_frame, _last_state, cur])
 		_last_state = cur
 
-	# HP 变化
 	var hp = _target.hp
 	if hp != _last_hp:
-		print("  [HP]   %.0f -> %.0f  (-%.0f)" % [_last_hp, hp, _last_hp - hp])
+		print("  [%06d] HP: %.0f → %.0f  (-%.0f)" % [_frame, _last_hp, hp, _last_hp - hp])
 		_last_hp = hp
 
-	# 浮空高度监测
-	var dy = _target.global_position.y - _last_pos_y
-	if abs(dy) > 5.0:
-		print("  [Y]    %.0f -> %.0f  (Δ%.0f)" % [_last_pos_y, _target.global_position.y, dy])
-		_last_pos_y = _target.global_position.y
+	# 位置 + 速度变化报告
+	var pos = _target.global_position
+	var vel = _target.velocity
+	var pos_changed = pos.distance_to(_last_pos) > 1.0
+	var vel_changed = vel.distance_to(_last_vel) > 1.0
 
-	# 玩家相对位置
+	if pos_changed or vel_changed:
+		var rel = ""
+		var grounded = ""
+		if _player and is_instance_valid(_player):
+			var rel_y = _player.global_position.y - pos.y
+			rel = "  relY=%+.0f" % rel_y
+			var on_floor = true
+			if _target.has_method("is_on_floor"):
+				on_floor = _target.is_on_floor()
+
+		print("  [%06d] %s  pos=(%.0f,%.0f)  vel=(%+.1f,%+.1f)%s%s" % [
+			_frame, cur, pos.x, pos.y, vel.x, vel.y, rel,
+			"  BLOCKED" if (_target.is_on_wall() or _target.is_on_ceiling()) else ""])
+		_last_pos = pos
+		_last_vel = vel
+
+	# 玩家检测状态
 	if _player and is_instance_valid(_player):
-		var rel_y = _player.global_position.y - _target.global_position.y
-		if abs(rel_y) > 20.0:
-			print("  [高度] 玩家头上 %.0fpx" % rel_y)
+		var pdist = _target.global_position.distance_to(_player.global_position)
+		var detected = _target.player_detected
+		var p_entity = _target.player_entity != null
+		if pdist > 10 and _frame % 60 == 0:
+			print("  [%06d]  det=%s  pEnt=%s  dist=%.0f  detectRange=%.0f" % [
+				_frame, str(detected), str(p_entity), pdist,
+				_target.config.detection_radius if _target.config else 250])
+
 
 func _on_damage_dealt(caster_id: int, target_id: int, damage: float, data: Dictionary):
 	if not _target or not is_instance_valid(_target):
@@ -78,7 +100,7 @@ func _on_damage_dealt(caster_id: int, target_id: int, damage: float, data: Dicti
 	if target_id != _target.entity_id:
 		return
 	var element = data.get("element", "physical")
-	print("  [受击] -%.0f HP  element=%s  caster=%d" % [damage, element, caster_id])
+	print("  [%06d] 受击 -%.0fHP  element=%s  caster=%d" % [_frame, damage, element, caster_id])
 
 func _on_health_changed(entity_id: int, old_hp: float, new_hp: float):
 	if not _target or not is_instance_valid(_target):
@@ -86,4 +108,4 @@ func _on_health_changed(entity_id: int, old_hp: float, new_hp: float):
 	if entity_id != _target.entity_id:
 		return
 	if new_hp <= 0:
-		print("  ═══ 死亡 ═══")
+		print("  ═══ 死亡 (HP=0) ═══")
