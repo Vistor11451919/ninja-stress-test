@@ -200,10 +200,10 @@ func _legacy_ranged(enemy):
 func _disable_hitbox(enemy):
 	if not is_instance_valid(enemy):
 		return
-	enemy._hitbox.monitoring = false
+	enemy._hitbox.set_deferred("monitoring", false)
 	var hs = enemy._hitbox.get_node_or_null("CollisionShape2D")
 	if hs:
-		hs.disabled = true
+		hs.set_deferred("disabled", true)
 	_hitbox_active = false
 
 
