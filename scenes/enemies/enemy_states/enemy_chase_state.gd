@@ -53,19 +53,37 @@ func _floating_chase(enemy, target: Node, delta: float, atk: float):
 
 	# X 轴：保持水平距离在 attack_radius 附近
 	var dx = target.global_position.x - enemy.global_position.x
-	var range_padding = atk * 0.6  # 在攻击范围边缘徘徊
-	if abs(dx) > range_padding:
-		enemy.velocity.x = dir_x * enemy.config.chase_speed if enemy.config else 70.0
-	else:
-		enemy.velocity.x = move_toward(enemy.velocity.x, 0, 200 * delta)
+	var range_padding = atk * 0.6
+	var speed = enemy.config.chase_speed if enemy.config else 70.0
 
 	# Y 轴：向目标高度移动
 	var dy = _float_target_y - enemy.global_position.y
-	var float_speed = enemy.config.chase_speed * 0.6 if enemy.config else 40.0
-	if abs(dy) > 10.0:
+	var float_speed = speed * 0.6 if enemy.config else 40.0
+	var move_vertically = abs(dy) > 10.0
+
+	# 探测器：垂直方向是否有障碍物阻挡
+	var will_collide_vertically = false
+	if move_vertically:
+		var test = enemy.move_and_collide(Vector2(0, sign(dy) * 8), true, true, false)
+		will_collide_vertically = test != null
+
+	if move_vertically and will_collide_vertically:
+		# 垂直方向被平台挡住 → 优先水平移动绕行
+		enemy.velocity.x = dir_x * speed * 1.5
+		enemy.velocity.y = 0
+	elif move_vertically:
 		enemy.velocity.y = sign(dy) * float_speed
+		if abs(dx) > range_padding:
+			enemy.velocity.x = dir_x * speed
+		else:
+			enemy.velocity.x = move_toward(enemy.velocity.x, 0, 200 * delta)
 	else:
+		# Y 已到位，微调水平
 		enemy.velocity.y = move_toward(enemy.velocity.y, 0, 100 * delta)
+		if abs(dx) > range_padding:
+			enemy.velocity.x = dir_x * speed
+		else:
+			enemy.velocity.x = move_toward(enemy.velocity.x, 0, 200 * delta)
 
 	# 攻击范围内 → 攻击
 	var dist = enemy.global_position.distance_to(target.global_position)
@@ -75,7 +93,7 @@ func _floating_chase(enemy, target: Node, delta: float, atk: float):
 
 	# 远程型太近时后退
 	if enemy.config and enemy.config.ranged and dist < atk * 0.3:
-		enemy.velocity.x = -dir_x * (enemy.config.chase_speed if enemy.config else 70.0)
+		enemy.velocity.x = -dir_x * speed
 
 
 func _ground_chase(enemy, target: Node, delta: float, atk: float, detect: float):
