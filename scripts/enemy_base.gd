@@ -55,6 +55,8 @@ func _ready():
 
 func _physics_process(_delta: float):
 	_attack_cooldown = max(0, _attack_cooldown - _delta)
+	if _retreat_timer > 0:
+		_retreat_timer = max(0, _retreat_timer - _delta)
 
 
 func _apply_config():
