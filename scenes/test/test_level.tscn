@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://c2asec4cow0sh" path="res://scenes/enemies/templates/enemy_template.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/boss_template.tscn" id="4"]
-[ext_resource type="Resource" path="res://data/enemies/lantern.tres" id="5"]
+[ext_resource type="Resource" uid="uid://cwsgnxllks4u5" path="res://data/enemies/lantern.tres" id="5"]
 [ext_resource type="Resource" path="res://data/enemies/fumiko.tres" id="6"]
 [ext_resource type="Resource" path="res://data/enemies/oni.tres" id="7"]
 [ext_resource type="Resource" path="res://data/enemies/kasha.tres" id="8"]
@@ -34,7 +34,7 @@ position = Vector2(600, 640)
 shape = SubResource("1")
 
 [node name="Platform1" type="StaticBody2D" parent="." unique_id=817738568]
-position = Vector2(300, 480)
+position = Vector2(307, 554)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform1" unique_id=1754213402]
 shape = SubResource("2")
@@ -61,11 +61,11 @@ shape = SubResource("3")
 position = Vector2(200, 580)
 
 [node name="Lantern" parent="." unique_id=1324076634 instance=ExtResource("3")]
-position = Vector2(100, 500)
+position = Vector2(76, 987)
 config = ExtResource("5")
 
 [node name="Kodama" parent="." unique_id=1639666597 instance=ExtResource("3")]
-position = Vector2(541, 1024)
+position = Vector2(50, 559)
 config = ExtResource("11")
 
 [node name="Necromancer" parent="." unique_id=2104038225 instance=ExtResource("3")]

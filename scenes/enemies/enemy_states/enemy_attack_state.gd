@@ -165,10 +165,10 @@ func _legacy_melee(enemy):
 	enemy.set_facing(_locked_dir)
 	enemy._hitbox.damage = enemy.config.attack if enemy.config else 10.0
 	enemy._hitbox.reset()
-	enemy._hitbox.monitoring = true
+	enemy._hitbox.set_deferred("monitoring", true)
 	var hs = enemy._hitbox.get_node_or_null("CollisionShape2D")
 	if hs:
-		hs.disabled = false
+		hs.set_deferred("disabled", false)
 	_hitbox_active = true
 
 
