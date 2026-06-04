@@ -196,8 +196,66 @@ Godot 行为树插件推荐：
 紧急         高               中              低
 ────────────────────────────────────────────────────
 视线检测     预测追击(Pursuit)   Steering框架    群体战术
-独有行为脚本  LKP系统            Boss行为树      听觉感知
+ai_archetype  LKP系统            Boss行为树      听觉感知
              Fumiko循环完善     包抄(Flanking)   编队推进
 ```
 
 **短期切入点：** 视线检测 + Pursuit，这两项代码量小，但对"敌人看起来很聪明"的提升最大。
+
+---
+
+## 六、最终决策 — Config 驱动，不写独有脚本
+
+经过评估，**每个敌人写独有脚本的方案被否决**，原因：
+
+- 10 个敌人 = 10 套 Chase/Attack 实现 → 工作量极大
+- tools（enemy_editor / ninja_art_timeline_editor）只能编辑数值，动不了脚本 → **tools 作废**
+- 新增一个敌人 = 写脚本 + 写测试 = 半天
+
+**采用方案：Config 驱动 + 共享状态内 match 分支**
+
+### EnemyConfig 新增字段
+
+```gdscript
+## 行为模板: patrol | rusher | ranged | floater | tank | caster | harasser
+@export var ai_archetype: String = "patrol"
+```
+
+`enemy_editor` 的数据模型中已有此字段（`_def_enemy()` 含 `"ai_archetype"`），只需同步到 Godot 导出。
+
+### Chase 状态按模板分支
+
+```gdscript
+func _ground_chase(enemy, target, delta, atk, detect):
+    match enemy.config.ai_archetype:
+        "rusher":    _chase_rusher(enemy, target, delta, atk)
+        "ranged":    _chase_ranged(enemy, target, delta, atk)
+        "tank":      _chase_tank(enemy, target, delta, atk)
+        "caster":    _chase_caster(enemy, target, delta, atk)
+        "harasser":  _chase_harasser(enemy, target, delta, atk)
+        _:           _chase_default(enemy, target, delta, atk)  # patrol
+```
+
+每个子方法 10-15 行，抽取自现有代码。
+
+### 行为模板对照
+
+| 模板 | 对应敌人 | 行为 |
+|------|----------|------|
+| `patrol` | Soldier、Kodama | 默认：路点巡逻 → 追击 → 近战 |
+| `rusher` | Shinobi、Kasha | 高速预测追击，不后退 |
+| `ranged` | Archer、Yukionna | 保持 optimal range |
+| `floater` | Lantern | 浮空悬停头顶（已有，gravity==0） |
+| `tank` | Oni、Heavy | 慢速推进 + 跳跃 AI |
+| `caster` | Necromancer、Bombardier | 站桩施法，近身后退 |
+| `harasser` | Fumiko | 骚扰循环：贴近→烟雾→撤退→瞬移 |
+
+### 改动清单
+
+| 文件 | 改动 |
+|------|------|
+| `scripts/enemy_config.gd` | +1 行 `@export var ai_archetype: String = "patrol"` |
+| `enemy_chase_state.gd` | `_ground_chase()` → match 分发 → 提取 7 个子函数 |
+| 6+ 个 .tres 文件 | +1 行 `ai_archetype = "..."` |
+| `tools/enemy_editor/editor.py` | 同步导出 `ai_archetype` 字段 |
+| `tools/enemy_editor/tres_exporter.py` | 同上 |
