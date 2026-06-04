@@ -1,6 +1,9 @@
 class_name EnemyBase
 extends CharacterBody2D
 
+## 敌人基类 — 忍术接口
+signal ninja_art_finished(art_id: String)
+
 @export var config: EnemyConfig = null
 
 var entity_id: int = -1
@@ -15,6 +18,8 @@ var spawn_position: Vector2 = Vector2.ZERO
 
 var _attack_cooldown: float = 0.0
 var _invulnerable: bool = false
+var _current_timeline_executor: TimelineExecutor = null
+var _ninja_art_cooldowns: Dictionary = {}
 
 @onready var _sm = $AI/StateMachine
 @onready var _sprite: Sprite2D = $Sprite2D
@@ -155,5 +160,93 @@ func move_toward_target(target_pos: Vector2, speed: float) -> float:
 
 
 func _die_cleanup():
+	cancel_ninja_art()
 	WorldManager.unregister_entity(entity_id)
 	queue_free()
+
+
+# ------------- 忍术接口 -------------
+
+## 使用忍术 — 通过 TimelineExecutor 执行 NinjaArt 的时间线
+func use_ninja_art(art: Resource) -> bool:
+	if not art or not art.has_method("get"):
+		return false
+
+	# 冷却检查
+	var art_id = _res_str(art, "art_id")
+	if not art_id.is_empty():
+		var cd_until = _ninja_art_cooldowns.get(art_id, 0.0)
+		if Time.get_ticks_msec() / 1000.0 < cd_until:
+			return false
+
+	var timeline: NinjaArtTimeline = _resolve_art_timeline(art)
+	if not timeline:
+		return false
+
+	cancel_ninja_art()
+
+	var context = {
+		"caster_id": entity_id,
+		"caster_node": self,
+		"self_position": global_position,
+		"origin_direction": Vector2(facing_direction, 0),
+	}
+
+	_current_timeline_executor = TimelineExecutor.new()
+	_current_timeline_executor.on_finished = func(tlid: String):
+		ninja_art_finished.emit(tlid)
+		_current_timeline_executor = null
+
+	_current_timeline_executor.start(timeline, context)
+
+	# 设置冷却
+	if not art_id.is_empty():
+		var cd = _res_float(art, "cooldown", 1.0)
+		_ninja_art_cooldowns[art_id] = Time.get_ticks_msec() / 1000.0 + cd
+
+	return true
+
+
+## 取消正在执行的忍术
+func cancel_ninja_art():
+	if _current_timeline_executor:
+		_current_timeline_executor.cancel()
+		_current_timeline_executor = null
+
+
+## 安全读取 Resource 属性（Resource.get() 不支持默认值）
+func _res_str(r: Resource, key: String, dflt: String = "") -> String:
+	var v = r.get(key)
+	return str(v) if v != null else dflt
+
+func _res_float(r: Resource, key: String, dflt: float = 0.0) -> float:
+	var v = r.get(key)
+	return float(v) if v != null else dflt
+
+
+## 解析 NinjaArt 的 data_packet 中的 timeline 路径
+func _resolve_art_timeline(art: Resource) -> NinjaArtTimeline:
+	var dp = art.get("data_packet")
+	if not dp is Dictionary:
+		dp = {}
+	var tl_path = dp.get("timeline", "")
+	if tl_path:
+		var tl = load(tl_path)
+		if tl is NinjaArtTimeline:
+			return tl
+
+	# 回退：尝试自动构建单步投射物时间线
+	var scene_path = _res_str(art, "projectile_scene")
+	if scene_path.is_empty():
+		return null
+	var step = SkillStep.new()
+	step.effect_id = "spawn_projectile"
+	step.params = {
+		"scene": scene_path,
+		"speed": _res_float(art, "projectile_speed", 300.0),
+		"damage": _res_float(art, "damage", 10.0),
+	}
+	var tl = NinjaArtTimeline.new()
+	tl.timeline_id = _res_str(art, "art_id", "auto")
+	tl.steps = [step]
+	return tl

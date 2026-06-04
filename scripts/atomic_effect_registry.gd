@@ -37,14 +37,13 @@ static func register_defaults():
 
 static func _spawn_projectile(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var scene_path = params.get("scene", "res://scenes/common/projectile.tscn")
 	var projectile_scene = load(scene_path)
 	if not projectile_scene:
 		return false
 	var projectile = projectile_scene.instantiate()
-	# 使用 context 中保存的方向（skill executor 在发起时捕获），避免 call_deferred 后读过时值
 	var direction = context.get("origin_direction", Vector2.RIGHT)
 	var spawn_pos = context.get("self_position", caster.global_position)
 	var world = caster.get_tree().current_scene
@@ -61,13 +60,13 @@ static func _spawn_projectile(context: Dictionary, params: Dictionary) -> bool:
 
 static func _damage_area(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
+	var caster_id = context.get("caster_id", 0)
 	var pos = context.get("self_position", caster.global_position)
 	var radius = params.get("radius", 50.0)
 	var damage = params.get("damage", 10.0)
 	var element = params.get("element", "physical")
-	var caster_id = context.get("caster_id", 0)
 	var space = caster.get_world_2d().direct_space_state
 	if not space:
 		return false
@@ -84,13 +83,16 @@ static func _damage_area(context: Dictionary, params: Dictionary) -> bool:
 		if collider and collider.has_method("get_parent"):
 			var parent = collider.get_parent()
 			if parent and parent.has_method("take_damage"):
-				EventBus.damage_dealt.emit(caster_id, parent.get("entity_id", 0), damage, {"element": element})
+				var target_id = parent.get("entity_id", 0)
+				if target_id == caster_id:
+					continue
+				EventBus.damage_dealt.emit(caster_id, target_id, damage, {"element": element})
 				parent.take_damage(damage, caster_id, {"element": element})
 	return true
 
 static func _apply_buff(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var buff_id = params.get("buff_id", "")
 	if buff_id.is_empty():
@@ -100,7 +102,7 @@ static func _apply_buff(context: Dictionary, params: Dictionary) -> bool:
 
 static func _apply_knockback(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var force = params.get("force", Vector2(200, -200))
 	if caster.has_method("apply_knockback"):
@@ -109,7 +111,7 @@ static func _apply_knockback(context: Dictionary, params: Dictionary) -> bool:
 
 static func _spawn_effect(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var scene_path = params.get("scene", "")
 	if scene_path.is_empty():
@@ -145,7 +147,7 @@ static func _status_effect(context: Dictionary, params: Dictionary) -> bool:
 
 static func _teleport(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var distance = params.get("distance", 100.0)
 	var direction = context.get("origin_direction", Vector2.RIGHT)
@@ -164,7 +166,7 @@ static func _teleport(context: Dictionary, params: Dictionary) -> bool:
 
 static func _summon(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var scene_path = params.get("scene", "")
 	var count = params.get("count", 1)
@@ -187,7 +189,7 @@ static func _summon(context: Dictionary, params: Dictionary) -> bool:
 
 static func _shield(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var duration = params.get("duration", 2.0)
 	var damage_reduction = params.get("damage_reduction", 0.5)
@@ -198,7 +200,7 @@ static func _shield(context: Dictionary, params: Dictionary) -> bool:
 
 static func _pull(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var radius = params.get("radius", 100.0)
 	var force = params.get("force", 500.0)
@@ -225,7 +227,7 @@ static func _pull(context: Dictionary, params: Dictionary) -> bool:
 
 static func _push(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var radius = params.get("radius", 100.0)
 	var force = params.get("force", 500.0)
@@ -252,7 +254,7 @@ static func _push(context: Dictionary, params: Dictionary) -> bool:
 
 static func _aoe_field(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var scene_path = params.get("scene", "")
 	var duration = params.get("duration", 5.0)
@@ -281,7 +283,7 @@ static func _aoe_field(context: Dictionary, params: Dictionary) -> bool:
 
 static func _camera_shake(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var intensity = params.get("intensity", 5.0)
 	var duration = params.get("duration", 0.3)
@@ -292,7 +294,7 @@ static func _camera_shake(context: Dictionary, params: Dictionary) -> bool:
 
 static func _spawn_ring(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
-	if not caster:
+	if not caster or not is_instance_valid(caster):
 		return false
 	var count = params.get("count", 8)
 	var ring_radius = params.get("radius", 60.0)
