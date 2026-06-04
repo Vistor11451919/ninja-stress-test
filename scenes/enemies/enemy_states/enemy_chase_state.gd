@@ -73,26 +73,32 @@ var _jump_pending: bool = false
 var _blocked_frames: int = 0
 
 func _ground_chase(enemy, target: Node, _delta: float, atk: float, detect: float):
+	# 撤退状态 → 远离玩家，不攻击
+	if enemy._retreat_timer > 0:
+		enemy._retreat_timer -= _delta
+		var away_dir = -sign(target.global_position.x - enemy.global_position.x)
+		enemy.set_facing(away_dir)
+		var speed = enemy.config.chase_speed if enemy.config else 100.0
+		enemy.velocity.x = away_dir * speed * 0.7
+		if away_dir == 0:
+			enemy.velocity.x = speed * 0.7  # 随便找个方向跑
+		return
+
 	var dir = sign(target.global_position.x - enemy.global_position.x)
 	enemy.set_facing(dir)
 
-	# 更新 RayCast2D 方向
 	_update_raycasts(enemy, dir)
 
-	# 检测是否需要跳跃
 	var should_jump = _should_jump(enemy, target)
-
 	if should_jump and _jump_cooldown <= 0 and enemy.is_on_floor():
 		_jump_pending = true
-		_jump_cooldown = 1.5  # 跳跃冷却
+		_jump_cooldown = 1.5
 		var jump_vel = _calc_jump_velocity(enemy, target)
 		enemy.velocity.y = jump_vel
-		# 跳跃时水平方向继续追
 		var speed = enemy.config.chase_speed if enemy.config else 100.0
 		enemy.velocity.x = dir * speed * 0.8
 		return
 
-	# 攻击范围判定
 	var dx = target.global_position.x - enemy.global_position.x
 	var dy = target.global_position.y - enemy.global_position.y
 	var in_attack_range = abs(dx) <= atk and abs(dy) <= atk * 0.5
@@ -100,15 +106,12 @@ func _ground_chase(enemy, target: Node, _delta: float, atk: float, detect: float
 		_sm.transition_to("Attack")
 		return
 
-	# 正常追击
 	var speed = enemy.config.chase_speed if enemy.config else 100.0
 	enemy.velocity.x = dir * speed
 
-	# 远程型保持距离
 	if enemy.config and enemy.config.ranged and abs(dx) < atk * 0.3:
 		enemy.velocity.x = -dir * speed
 
-	# 空气阻尼（水平）
 	if abs(enemy.velocity.x) > speed:
 		enemy.velocity.x = move_toward(enemy.velocity.x, dir * speed, 500 * _delta)
 

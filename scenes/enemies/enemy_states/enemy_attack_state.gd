@@ -73,39 +73,69 @@ func exit():
 
 # ========== 忍术逻辑 ==========
 
-## 选择当前使用的忍术
+## 选择当前使用的忍术（距离感知 + 权重）
 func _select_ninja_art(enemy) -> Resource:
-	# 1. Boss 阶段 arts
-	if "_current_ninja_arts" in enemy:
-		var boss_arts: Array = enemy._current_ninja_arts
-		if boss_arts and boss_arts.size() > 0:
-			return _pick_art(enemy, boss_arts)
-
-	# 2. Config ninja_arts 数组
-	if enemy.config and enemy.config.ninja_arts:
-		var cfg_arts: Array = enemy.config.ninja_arts
-		if cfg_arts.size() > 0:
-			return _pick_art(enemy, cfg_arts)
-
-	# 3. Config ninja_art 单忍术
-	if enemy.config and enemy.config.ninja_art:
+	var arts: Array = []
+	if "_current_ninja_arts" in enemy and enemy._current_ninja_arts.size() > 0:
+		arts = enemy._current_ninja_arts
+	elif enemy.config and enemy.config.ninja_arts and enemy.config.ninja_arts.size() > 0:
+		arts = enemy.config.ninja_arts
+	elif enemy.config and enemy.config.ninja_art:
 		var single = enemy.config.ninja_art
 		if single and _can_use_art(enemy, single):
 			return single
-
-	return null
-
-
-## 从数组中选择一个忍术（随机，避开冷却中的）
-func _pick_art(enemy, arts: Array) -> Resource:
-	var now = Time.get_ticks_msec() / 1000.0
-	var available: Array[Resource] = []
-	for a in arts:
-		if _can_use_art(enemy, a):
-			available.append(a)
-	if available.is_empty():
+	else:
 		return null
-	return available[randi() % available.size()]
+
+	return _pick_weighted_art(enemy, arts)
+
+
+## 带权重的忍术选择
+func _pick_weighted_art(enemy, arts: Array) -> Resource:
+	var now = Time.get_ticks_msec() / 1000.0
+	var dist = 99999.0
+	if enemy.player_entity:
+		dist = enemy.global_position.distance_to(enemy.player_entity.global_position)
+
+	var weighted: Array[Dictionary] = []  # [{art, weight}]
+	for a in arts:
+		if not _can_use_art(enemy, a):
+			continue
+		var art_id = _art_str(a, "art_id", "")
+		var weight = 1.0
+
+		# 距离权重
+		if art_id == "teleport":
+			# 远距离 → 高权重瞬移贴近
+			weight = 1.0 + clamp(dist / 100.0, 0, 3.0)
+		elif art_id == "smoke":
+			# 近距离 → 高权重放烟
+			if dist < 80.0:
+				weight = 3.0
+			else:
+				weight = max(0.1, 1.0 - dist / 200.0)
+
+		# 避免连续同一忍术
+		if art_id == enemy._last_art_id:
+			weight *= 0.3
+
+		weighted.append({"art": a, "weight": weight, "id": art_id})
+
+	if weighted.is_empty():
+		return null
+
+	# 加权随机
+	var total = 0.0
+	for w in weighted:
+		total += w["weight"]
+	var roll = randf() * total
+	var acc = 0.0
+	for w in weighted:
+		acc += w["weight"]
+		if roll <= acc:
+			enemy._last_art_id = w["id"]
+			return w["art"]
+	return weighted[-1]["art"]
 
 
 ## 检查忍术是否可用（冷却 + 有效）
@@ -122,10 +152,14 @@ func _can_use_art(enemy, art: Resource) -> bool:
 ## 启动忍术执行
 func _start_ninja_art(enemy, art: Resource):
 	_phase = Phase.EXECUTING
-	_duration = 999.0  # 长时间占位，实际由回调控制退出
+	_duration = 999.0
 
-	# 连接完成信号
 	enemy.ninja_art_finished.connect(_on_ninja_art_finished, CONNECT_ONE_SHOT)
+
+	# 烟雾弹后设撤退定时器
+	var art_id = _art_str(art, "art_id", "")
+	if art_id == "smoke":
+		enemy._retreat_timer = 3.0
 
 	# 执行忍术
 	if not enemy.use_ninja_art(art):

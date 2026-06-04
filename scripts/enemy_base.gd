@@ -20,6 +20,8 @@ var _attack_cooldown: float = 0.0
 var _invulnerable: bool = false
 var _current_timeline_executor: TimelineExecutor = null
 var _ninja_art_cooldowns: Dictionary = {}
+var _retreat_timer: float = 0.0
+var _last_art_id: String = ""
 
 @onready var _nav: NavigationAgent2D = $NavigationAgent if has_node("NavigationAgent") else null
 @onready var _sm = $AI/StateMachine
