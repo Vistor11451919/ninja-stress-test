@@ -84,6 +84,16 @@ disabled = true
 
 [node name="NavigationAgent" type="NavigationAgent2D" parent="."]
 
+[node name="WallRay" type="RayCast2D" parent="."]
+target_position = Vector2(20, 0)
+enabled = true
+hit_from_inside = false
+
+[node name="EdgeRay" type="RayCast2D" parent="."]
+target_position = Vector2(24, 20)
+enabled = true
+hit_from_inside = false
+
 [node name="ChaseRange" type="Area2D" parent="." unique_id=1974774152]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ChaseRange" unique_id=1959126493]

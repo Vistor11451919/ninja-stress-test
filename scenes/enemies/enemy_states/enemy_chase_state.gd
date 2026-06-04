@@ -1,6 +1,8 @@
 class_name EnemyChaseState
 extends State
 
+var _jump_cooldown: float = 0.0
+
 func exit():
 	_actor.velocity = Vector2.ZERO
 
@@ -12,6 +14,8 @@ func physics_update(delta: float):
 
 	if enemy.gravity_amount > 0:
 		enemy.velocity.y += enemy.gravity_amount * delta
+
+	_jump_cooldown = max(0, _jump_cooldown - delta)
 
 	if not enemy.player_detected or not enemy.player_entity:
 		_sm.transition_to("Patrol")
@@ -32,56 +36,119 @@ func physics_update(delta: float):
 		_ground_chase(enemy, target, delta, atk, detect)
 
 
+# ===== 浮空 Chase =====
+
 func _floating_chase(enemy, target: Node, delta: float, atk: float):
 	var dir_x = sign(target.global_position.x - enemy.global_position.x)
 	enemy.set_facing(dir_x)
 
-	# —— NavigationAgent2D 绕障 ——
 	if enemy._nav and enemy._nav.is_inside_tree():
 		var agent = enemy._nav
-
-		# 更新目标位置
 		var target_pos = target.global_position + Vector2(0, -120)
 		agent.target_position = target_pos
 
 		if agent.is_navigation_finished():
-			# 已到达目标附近 → 悬停
 			enemy.velocity = Vector2.ZERO
 		else:
-			# 沿路径移动
 			var next_pos = agent.get_next_path_position()
 			var move_dir = (next_pos - enemy.global_position).normalized()
 			var speed = enemy.config.chase_speed if enemy.config else 70.0
 			enemy.velocity = move_dir * speed
 	else:
-		# 无 Agent 回退：直线追踪
-		var speed = enemy.config.chase_speed if enemy.config else 70.0
 		var target_pos = target.global_position + Vector2(0, -120)
 		var dir = (target_pos - enemy.global_position).normalized()
+		var speed = enemy.config.chase_speed if enemy.config else 70.0
 		enemy.velocity = dir * speed
-		# 垂直阻尼避免来回弹
-		if abs(enemy.velocity.y) < 5:
-			enemy.velocity.y = move_toward(enemy.velocity.y, 0, 100 * delta)
 
-	# 攻击判定
 	if enemy.global_position.distance_to(target.global_position) <= atk and enemy.can_attack():
 		_sm.transition_to("Attack")
 		return
-
 	if enemy.config and enemy.config.ranged and enemy.global_position.distance_to(target.global_position) < atk * 0.3:
 		enemy.velocity.x = -dir_x * (enemy.config.chase_speed if enemy.config else 70.0)
 
 
-func _ground_chase(enemy, target: Node, delta: float, atk: float, detect: float):
+# ===== 地面 Chase + 跳跃 AI =====
+
+var _jump_pending: bool = false
+var _blocked_frames: int = 0
+
+func _ground_chase(enemy, target: Node, _delta: float, atk: float, detect: float):
 	var dir = sign(target.global_position.x - enemy.global_position.x)
 	enemy.set_facing(dir)
 
-	if enemy.global_position.distance_to(target.global_position) <= atk and enemy.can_attack():
+	# 更新 RayCast2D 方向
+	_update_raycasts(enemy, dir)
+
+	# 检测是否需要跳跃
+	var should_jump = _should_jump(enemy, target)
+
+	if should_jump and _jump_cooldown <= 0 and enemy.is_on_floor():
+		_jump_pending = true
+		_jump_cooldown = 1.5  # 跳跃冷却
+		var jump_vel = _calc_jump_velocity(enemy, target)
+		enemy.velocity.y = jump_vel
+		# 跳跃时水平方向继续追
+		var speed = enemy.config.chase_speed if enemy.config else 100.0
+		enemy.velocity.x = dir * speed * 0.8
+		return
+
+	# 攻击范围判定
+	var dx = target.global_position.x - enemy.global_position.x
+	var dy = target.global_position.y - enemy.global_position.y
+	var in_attack_range = abs(dx) <= atk and abs(dy) <= atk * 0.5
+	if in_attack_range and enemy.can_attack():
 		_sm.transition_to("Attack")
 		return
 
+	# 正常追击
 	var speed = enemy.config.chase_speed if enemy.config else 100.0
 	enemy.velocity.x = dir * speed
 
-	if enemy.config and enemy.config.ranged and enemy.global_position.distance_to(target.global_position) < atk * 0.5:
+	# 远程型保持距离
+	if enemy.config and enemy.config.ranged and abs(dx) < atk * 0.3:
 		enemy.velocity.x = -dir * speed
+
+	# 空气阻尼（水平）
+	if abs(enemy.velocity.x) > speed:
+		enemy.velocity.x = move_toward(enemy.velocity.x, dir * speed, 500 * _delta)
+
+
+## 更新前方 RayCast2D 方向匹配面朝方向
+func _update_raycasts(enemy, dir: int):
+	var wr = enemy.get_node_or_null("WallRay")
+	var er = enemy.get_node_or_null("EdgeRay")
+	if wr:
+		wr.target_position = Vector2(dir * 20, 0)
+		wr.force_raycast_update()
+	if er:
+		er.target_position = Vector2(dir * 24, 20)
+		er.force_raycast_update()
+
+
+## 判断是否需要跳跃
+func _should_jump(enemy, target: Node) -> bool:
+	# 1. 墙体阻挡
+	var wr = enemy.get_node_or_null("WallRay")
+	if wr and wr.is_colliding():
+		return true
+
+	# 2. 前方悬崖
+	var er = enemy.get_node_or_null("EdgeRay")
+	if er and not er.is_colliding():
+		return true
+
+	# 3. 玩家在高处（Y 差 > 32px）
+	var dy = target.global_position.y - enemy.global_position.y
+	if dy < -32.0 and abs(target.global_position.x - enemy.global_position.x) < 100:
+		return true
+
+	return false
+
+
+## 计算跳跃初速度（到达目标高度所需）
+func _calc_jump_velocity(enemy, target: Node) -> float:
+	var dy = enemy.global_position.y - target.global_position.y
+	var needed_height = max(dy + 16, 48.0)  # 至少跳 48px
+	var gravity = enemy.gravity_amount if enemy.gravity_amount > 0 else 980.0
+	# v = -sqrt(2 * g * h)
+	return -sqrt(2.0 * gravity * needed_height)

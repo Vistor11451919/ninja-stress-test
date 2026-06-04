@@ -65,7 +65,7 @@ position = Vector2(76, 987)
 config = ExtResource("5")
 
 [node name="Kodama" parent="." unique_id=1639666597 instance=ExtResource("3")]
-position = Vector2(50, 559)
+position = Vector2(492, 996)
 config = ExtResource("11")
 
 [node name="Necromancer" parent="." unique_id=2104038225 instance=ExtResource("3")]
@@ -85,7 +85,7 @@ position = Vector2(2141, 1024)
 config = ExtResource("8")
 
 [node name="Fumiko" parent="." unique_id=1564517640 instance=ExtResource("3")]
-position = Vector2(2541, 1024)
+position = Vector2(500, 551)
 config = ExtResource("6")
 
 [node name="Shinobi" parent="." unique_id=2143366399 instance=ExtResource("3")]

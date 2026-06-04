@@ -2,7 +2,7 @@ extends Node2D
 
 ## 敌人 AI 测试关卡 — 10 种敌人 + Tengu Boss
 
-const LANTERN_MON = preload("res://scenes/test/lantern_monitor.gd")
+const FUMIKO_MON = preload("res://scenes/test/fumiko_monitor.gd")
 const ART_SEL = preload("res://scenes/test/ninja_art_selector.gd")
 
 func _ready():
@@ -28,11 +28,11 @@ func _ready():
 	await get_tree().process_frame
 
 	for child in get_children():
-		if child is EnemyBase and child.config and child.config.enemy_id == "lantern":
-			var mon = LANTERN_MON.new()
+		if child is EnemyBase and child.config and child.config.enemy_id == "fumiko":
+			var mon = FUMIKO_MON.new()
 			add_child(mon)
 			mon.watch(child)
-			print("  [Lantern监视器] 就绪")
+			print("  [Fumiko监视器] 就绪")
 			break
 
 	for child in get_children():
