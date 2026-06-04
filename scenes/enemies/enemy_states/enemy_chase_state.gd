@@ -1,8 +1,13 @@
 class_name EnemyChaseState
 extends State
 
+var _float_target_y: float = 0.0
+
 func enter(_prev_state: String, _params: Dictionary = {}):
 	_actor.velocity.x = 0
+	if _actor.gravity_amount == 0 and _actor.player_entity:
+		# 浮空敌人：初始目标 Y = 玩家头上 120px
+		_float_target_y = _actor.player_entity.global_position.y - 120.0
 
 func physics_update(delta: float):
 	var enemy = _actor
@@ -10,6 +15,9 @@ func physics_update(delta: float):
 	# 重力
 	if enemy.gravity_amount > 0:
 		enemy.velocity.y += enemy.gravity_amount * delta
+	else:
+		# 浮空敌人：阻尼下落速度
+		enemy.velocity.y = move_toward(enemy.velocity.y, 0, 200 * delta)
 
 	# 没有玩家目标 → 回巡逻
 	if not enemy.player_detected or not enemy.player_entity:
@@ -26,12 +34,56 @@ func physics_update(delta: float):
 		_sm.transition_to("Patrol")
 		return
 
-	# 朝向玩家
+	# 浮空敌人：悬停在玩家头顶
+	if enemy.gravity_amount == 0:
+		_floating_chase(enemy, target, delta, atk)
+		return
+
+	# 普通地面敌人
+	_ground_chase(enemy, target, delta, atk, detect)
+
+
+func _floating_chase(enemy, target: Node, delta: float, atk: float):
+	# 面向玩家
+	var dir_x = sign(target.global_position.x - enemy.global_position.x)
+	enemy.set_facing(dir_x)
+
+	# 目标 Y = 玩家头顶 120px
+	_float_target_y = target.global_position.y - 120.0
+
+	# X 轴：保持水平距离在 attack_radius 附近
+	var dx = target.global_position.x - enemy.global_position.x
+	var range_padding = atk * 0.6  # 在攻击范围边缘徘徊
+	if abs(dx) > range_padding:
+		enemy.velocity.x = dir_x * enemy.config.chase_speed if enemy.config else 70.0
+	else:
+		enemy.velocity.x = move_toward(enemy.velocity.x, 0, 200 * delta)
+
+	# Y 轴：向目标高度移动
+	var dy = _float_target_y - enemy.global_position.y
+	var float_speed = enemy.config.chase_speed * 0.6 if enemy.config else 40.0
+	if abs(dy) > 10.0:
+		enemy.velocity.y = sign(dy) * float_speed
+	else:
+		enemy.velocity.y = move_toward(enemy.velocity.y, 0, 100 * delta)
+
+	# 攻击范围内 → 攻击
+	var dist = enemy.global_position.distance_to(target.global_position)
+	if dist <= atk and enemy.can_attack():
+		_sm.transition_to("Attack")
+		return
+
+	# 远程型太近时后退
+	if enemy.config and enemy.config.ranged and dist < atk * 0.3:
+		enemy.velocity.x = -dir_x * (enemy.config.chase_speed if enemy.config else 70.0)
+
+
+func _ground_chase(enemy, target: Node, delta: float, atk: float, detect: float):
 	var dir = sign(target.global_position.x - enemy.global_position.x)
 	enemy.set_facing(dir)
 
 	# 攻击范围内 → 攻击
-	if dist <= atk and enemy.can_attack():
+	if enemy.global_position.distance_to(target.global_position) <= atk and enemy.can_attack():
 		_sm.transition_to("Attack")
 		return
 
@@ -40,5 +92,5 @@ func physics_update(delta: float):
 	enemy.velocity.x = dir * speed
 
 	# 远程型：保持距离（不贴脸）
-	if enemy.config and enemy.config.ranged and dist < atk * 0.5:
+	if enemy.config and enemy.config.ranged and enemy.global_position.distance_to(target.global_position) < atk * 0.5:
 		enemy.velocity.x = -dir * speed
