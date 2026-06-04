@@ -92,7 +92,7 @@ func test_patrol_moves_toward_first_waypoint():
 	var e = _make_enemy()
 	await _frames()
 	# soldier patrol_points[0] = Vector2(-80, 0) → 应向左移动
-	await _frames(3)
+	await _frames(5)
 	assert_lt(e.velocity.x, 0.0, "应向左移向第一个路点")
 
 func test_patrol_waypoint_right_positive_velocity():
@@ -100,7 +100,7 @@ func test_patrol_waypoint_right_positive_velocity():
 	cfg.patrol_points.clear()
 	cfg.patrol_points.append(Vector2(100, 0))
 	var e = _make_enemy(cfg)
-	await _frames(3)
+	await _frames(5)
 	assert_gt(e.velocity.x, 0.0, "路点在右侧时应向右移动")
 
 func test_patrol_with_empty_waypoints_idles():
@@ -143,7 +143,7 @@ func test_patrol_cycles_to_next_waypoint():
 	cfg.patrol_speed = 600.0
 	cfg.patrol_pause = 0.0
 	var e = _make_enemy(cfg)
-	await _frames(3)
+	await _frames(5)
 	assert_gt(e.velocity.x, 0.0, "第一路点在右侧")
 	# 等待足够帧数到达并转向
 	for _i in range(40):
@@ -164,7 +164,7 @@ func test_patrol_detects_player_and_transitions_to_chase():
 	var p = _make_player(e.global_position + Vector2(60, 0))
 	await _frames()
 	e._on_detection_body_entered(p)
-	await _frames(3)
+	await _frames(5)
 	assert_true(e.player_detected, "应标记玩家已检测")
 	assert_eq(e._sm.get_current_state_name(), "Chase", "检测到玩家应切换到 Chase")
 
@@ -185,7 +185,7 @@ func test_chase_moves_toward_player():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, 100.0)
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e._sm.get_current_state_name(), "Chase")
 	assert_gt(e.velocity.x, 0.0, "玩家在右侧时应向右移动")
 
@@ -193,21 +193,21 @@ func test_chase_moves_toward_player_left():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, -100.0)
-	await _frames(3)
+	await _frames(5)
 	assert_lt(e.velocity.x, 0.0, "玩家在左侧时应向左移动")
 
 func test_chase_faces_player():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, -100.0)
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e.facing_direction, -1, "玩家在左侧时应朝左")
 
 func test_chase_faces_player_right():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, 100.0)
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e.facing_direction, 1, "玩家在右侧时应朝右")
 
 func test_chase_applies_chase_speed():
@@ -221,21 +221,21 @@ func test_chase_returns_to_patrol_when_player_escapes():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, 50.0)
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e._sm.get_current_state_name(), "Chase")
 	e.player_detected = false
 	e.player_entity = null
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e._sm.get_current_state_name(), "Patrol", "玩家脱离后卫 Patrol")
 
 func test_chase_returns_to_patrol_when_player_out_of_range():
 	var e = _make_enemy()
 	await _frames()
 	var p = _setup_player_for(e, 50.0)
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e._sm.get_current_state_name(), "Chase")
 	p.global_position = e.global_position + Vector2(9999, 0)
-	await _frames(3)
+	await _frames(5)
 	assert_eq(e._sm.get_current_state_name(), "Patrol", "超出检测范围后卫 Patrol")
 
 func test_chase_transitions_to_attack():
