@@ -1,14 +1,18 @@
-[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+[gd_resource type="Resource" load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_4uar8"]
+[ext_resource type="Script" uid="uid://c6hb8vc7qo5d4" path="res://scripts/enemy_config.gd" id="1"]
+[ext_resource type="Resource" path="res://data/ninja_arts/summon_decoy.tres" id="2"]
+[ext_resource type="Resource" path="res://data/ninja_arts/razor_ring.tres" id="3"]
 
 [resource]
-script = ExtResource("1_4uar8")
+script = ExtResource("1")
 enemy_id = "necromancer"
 display_name = "Necromancer"
 max_hp = 45.0
 attack = 8.0
 defense = 3.0
+gravity = 980.0
+ranged = false
 detection_radius = 280.0
 attack_radius = 180.0
 attack_cooldown = 2.8
@@ -18,3 +22,4 @@ death_delay = 0.4
 sprite_scale = Vector2(1.2, 1.2)
 collision_size = Vector2(22, 38)
 hurtbox_size = Vector2(26, 42)
+ninja_arts = Array[Resource]([ExtResource("2"), ExtResource("3")])

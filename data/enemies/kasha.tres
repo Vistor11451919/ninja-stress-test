@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="EnemyConfig" format=3]
+[gd_resource type="Resource" load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_mnrru"]
+[ext_resource type="Script" uid="uid://c6hb8vc7qo5d4" path="res://scripts/enemy_config.gd" id="1"]
+[ext_resource type="Resource" path="res://data/ninja_arts/explosion.tres" id="2"]
 
 [resource]
-script = ExtResource("1_mnrru")
+script = ExtResource("1")
 enemy_id = "kasha"
 display_name = "Kasha"
 max_hp = 35.0
 attack = 14.0
 defense = 2.0
+gravity = 980.0
+ranged = false
 detection_radius = 300.0
 attack_radius = 36.0
 attack_cooldown = 0.8
@@ -17,3 +20,4 @@ invulnerability_time = 0.15
 death_delay = 0.3
 collision_size = Vector2(20, 34)
 hurtbox_size = Vector2(24, 38)
+ninja_art = ExtResource("2")
