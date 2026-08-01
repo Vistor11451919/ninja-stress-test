@@ -14,3 +14,7 @@ desktop.ini
 .vscode/
 .idea/
 __pycache__/
+
+# 工具与缓存
+.gdmcp/
+*.tres.bak-*
