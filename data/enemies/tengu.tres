@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyConfig" format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/common/projectile.tscn" id="1_bofrw"]
 [ext_resource type="Script" path="res://scripts/enemy_config.gd" id="1_rew01"]
 
 [resource]
@@ -9,8 +10,10 @@ display_name = "Tengu"
 max_hp = 400.0
 attack = 20.0
 defense = 12.0
+ranged = true
 detection_radius = 350.0
 attack_radius = 50.0
+projectile_scene = ExtResource("1_bofrw")
 chase_speed = 90.0
 death_delay = 0.0
 sprite_scale = Vector2(2.5, 2.5)

@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="BossPhaseConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/boss_phase_config.gd" id="1"]
+[ext_resource type="Resource" path="res://data/ninja_arts/wind_slash.tres" id="1_8a5q6"]
+[ext_resource type="Resource" path="res://data/ninja_arts/thunder.tres" id="2_5s533"]
+[ext_resource type="Resource" path="res://data/ninja_arts/razor_ring.tres" id="3_cieuj"]
 
 [resource]
 script = ExtResource("1")
 phase_name = "Frenzy"
 health_threshold = 0.3
-weakness_element = "fire"
 new_attack_patterns = Array[String](["melee", "projectile", "homing"])
+weakness_element = "fire"
 move_speed_multiplier = 1.6
 attack_rate_multiplier = 1.5
+phase_ninja_arts = Array[Resource]([ExtResource("1_8a5q6"), ExtResource("2_5s533"), ExtResource("3_cieuj")])

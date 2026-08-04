@@ -32,36 +32,40 @@ func _register_test_items():
 func add_item(item_id: String, amount: int = 1) -> int:
 	var leftover = backend.add_item(item_id, amount)
 	inventory_changed.emit()
-	EventBus.inventory_changed.emit()
 	return leftover
 
 func remove_item(item_id: String, amount: int = 1) -> bool:
 	var ok = backend.remove_item(item_id, amount)
 	if ok:
 		inventory_changed.emit()
-		EventBus.inventory_changed.emit()
 	return ok
 
 func use_item(item_id: String) -> bool:
 	var ok = backend.use_item(item_id)
 	if ok:
+		_apply_item_effect(item_id)
 		inventory_changed.emit()
-		EventBus.inventory_changed.emit()
 	return ok
 
 func equip(item_id: String, slot: int) -> bool:
 	var ok = backend.equip(item_id, slot)
 	if ok:
 		inventory_changed.emit()
-		EventBus.inventory_changed.emit()
 	return ok
 
 func unequip(slot: int) -> String:
 	var item_id = backend.unequip(slot)
 	if !item_id.is_empty():
 		inventory_changed.emit()
-		EventBus.inventory_changed.emit()
 	return item_id
+
+## 使用物品的实际效果（P1：use_item 不再只是删物品）
+func _apply_item_effect(item_id: String):
+	match item_id:
+		"potion_hp":
+			DataManager.modify_attribute(1, "hp", 50.0)
+		"potion_chakra":
+			DataManager.modify_attribute(1, "chakra", 30.0)
 
 func get_item_count(item_id: String) -> int:
 	return backend.get_item_count(item_id)

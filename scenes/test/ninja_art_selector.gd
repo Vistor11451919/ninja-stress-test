@@ -98,6 +98,7 @@ func _update_ui():
 func _update_player_art():
 	var art = _art_resources[_selected_index] if _art_resources.size() > 0 else null
 	if art:
+		DataManager.equip_ninja_art(art, 0)
 		var art_name = _res_str(art, "art_name", "?")
 		var cost = _res_float(art, "chakra_cost", 0)
 		print("  选中忍术: %s (查克拉: %d)" % [art_name, int(cost)])

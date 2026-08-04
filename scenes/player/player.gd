@@ -96,11 +96,14 @@ func enable_hitbox(duration: float = 0.3):
 func take_damage(final_damage: float, _caster_id: int, _data_packet: Dictionary):
 	if invulnerable:
 		return
+	var effective_damage = final_damage
+	if shield_active:
+		effective_damage = final_damage * (1.0 - shield_damage_reduction)
 	var current_hp = get_stat("hp", 0.0)
 	if current_hp <= 0.0:
 		_sm.transition_to("Die")
 		return
-	var new_hp = max(0.0, current_hp - final_damage)
+	var new_hp = max(0.0, current_hp - effective_damage)
 	if DataManager:
 		DataManager.set_attr("hp", new_hp)
 	if new_hp <= 0.0:
@@ -129,7 +132,6 @@ func apply_shield(duration: float, damage_reduction: float):
 	shield_active = true
 	shield_duration = duration
 	shield_damage_reduction = damage_reduction
-	invulnerable = true
 
 func apply_knockback(force: Vector2):
 	velocity += force

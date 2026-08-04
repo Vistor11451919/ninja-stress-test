@@ -75,7 +75,6 @@ var _blocked_frames: int = 0
 func _ground_chase(enemy, target: Node, _delta: float, atk: float, detect: float):
 	# 撤退状态 → 远离玩家，不攻击
 	if enemy._retreat_timer > 0:
-		enemy._retreat_timer -= _delta
 		var away_dir = -sign(target.global_position.x - enemy.global_position.x)
 		enemy.set_facing(away_dir)
 		var speed = enemy.config.chase_speed if enemy.config else 100.0
