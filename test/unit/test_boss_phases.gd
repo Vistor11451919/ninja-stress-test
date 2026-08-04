@@ -207,6 +207,8 @@ func test_weakness_element_bonus_damage():
 	var hp_fire = ctx.boss.hp
 	var fire_damage = hp_ice - hp_fire
 	assert_gt(fire_damage, ice_damage)
+	assert_eq(ice_damage, 10.0, "非弱点伤害应为原始 10")
+	assert_eq(fire_damage, 15.0, "火弱点伤害应为 10 * 1.5 = 15")
 
 func test_weakness_no_bonus_when_phase_has_no_weakness():
 	var phases: Array[BossPhaseConfig] = [

@@ -64,6 +64,7 @@ func trigger_arena_lock():
 	if _arena_locked:
 		return
 	_arena_locked = true
+	CameraManager.lock_boss_zone(Rect2(global_position.x - 400, global_position.y - 300, 800, 600))
 	if arena_lock_area:
 		for child in arena_lock_area.get_children():
 			if child is CollisionShape2D or child is CollisionPolygon2D:

@@ -23,13 +23,18 @@ size = Vector2(52, 68)
 size = Vector2(60, 40)
 
 [sub_resource type="CircleShape2D" id="4"]
+radius = 300.0
+
 [sub_resource type="CircleShape2D" id="5"]
 radius = 50.0
-radius = 300.0
+
+[sub_resource type="CircleShape2D" id="6"]
+radius = 400.0
 
 [node name="BossBase" type="CharacterBody2D"]
 script = ExtResource("1")
 phase_manager = NodePath("AI/PhaseManager")
+arena_lock_area = NodePath("ArenaLock")
 
 [node name="AI" type="Node" parent="."]
 
@@ -100,11 +105,14 @@ shape = SubResource("3")
 [node name="ChaseRange" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ChaseRange"]
+shape = SubResource("4")
 
 [node name="AttackRange" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackRange"]
-shape = SubResource("5")]
-shape = SubResource("4")
+shape = SubResource("5")
 
 [node name="ArenaLock" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ArenaLock"]
+shape = SubResource("6")

@@ -24,6 +24,7 @@ func _ready():
 
 	var selector = ART_SEL.new()
 	add_child(selector)
+	add_child(preload("res://scenes/ui/inventory_ui.tscn").instantiate())
 
 	await get_tree().process_frame
 

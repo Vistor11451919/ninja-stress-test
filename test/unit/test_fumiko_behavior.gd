@@ -67,7 +67,7 @@ func test_smoke_preferred_close():
 		var sel = _call_pick_weighted(e, arts)
 		if sel and _get_art_id(sel) == "smoke":
 			smoke_count += 1
-	assert_gt(smoke_count, total * 0.5, "近距离 smoke 应超过半数（权重 3.0 vs 1.5）")
+	assert_gt(float(smoke_count), total * 0.5, "近距离 smoke 应超过半数（权重 3.0 vs 1.5）")
 
 func test_weighted_rejects_cold_art():
 	# 冷却中的忍术不应被选中
@@ -130,7 +130,7 @@ func test_retreat_timer_set_after_smoke():
 	if e._sm.get_current_state_name() == "Attack":
 		# 手动设置 retreat_timer（烟雾弹触发时 attack state 会设这个）
 		e._retreat_timer = 3.0
-		assert_gt(e._retreat_timer, 0, "smoke 后 retreat_timer 应 > 0")
+		assert_gt(e._retreat_timer, 0.0, "smoke 后 retreat_timer 应 > 0")
 
 func test_retreat_moves_away():
 	# retreat_timer > 0 时敌人应远离玩家
@@ -145,7 +145,7 @@ func test_retreat_moves_away():
 	await _frames(5)
 
 	# 玩家在右边，撤退应向左（velocity.x < 0）
-	assert_lt(e.velocity.x, 0, "撤退时 velocity.x 应为负（远离玩家）")
+	assert_lt(e.velocity.x, 0.0, "撤退时 velocity.x 应为负（远离玩家）")
 
 func test_retreat_decays():
 	# retreat_timer 随时间衰减
@@ -154,7 +154,7 @@ func test_retreat_decays():
 	e._retreat_timer = 2.0
 	await _frames(30)  # ~0.5s
 	assert_lt(e._retreat_timer, 2.0, "retreat_timer 应随时间衰减")
-	assert_gt(e._retreat_timer, 0, "30 帧后 retreat_timer 应 > 0（还没到 0）")
+	assert_gt(e._retreat_timer, 0.0, "30 帧后 retreat_timer 应 > 0（还没到 0）")
 
 func test_retreat_expires_then_chase():
 	# retreat_timer 归零后恢复正常追击
@@ -169,7 +169,7 @@ func test_retreat_expires_then_chase():
 	await _frames(2)
 
 	# 撤退中应向左
-	assert_lt(e.velocity.x, 0, "撤退时向左")
+	assert_lt(e.velocity.x, 0.0, "撤退时向左")
 
 	# 等撤退结束
 	await _frames(10)
@@ -177,7 +177,7 @@ func test_retreat_expires_then_chase():
 	# 撤退结束后应向右追击
 	if e._sm.get_current_state_name() == "Chase" and e._retreat_timer <= 0:
 		await _frames(5)
-		assert_gt(e.velocity.x, 0, "撤退结束后 velocity.x 应为正（追击）")
+		assert_gt(e.velocity.x, 0.0, "撤退结束后 velocity.x 应为正（追击）")
 
 func test_no_attack_during_retreat():
 	# 撤退期间即使玩家在攻击范围内也不应攻击
@@ -258,8 +258,8 @@ func test_jump_velocity_calculation():
 	# 手动计算验证公式
 	var needed_height = max(dy + 16, 48.0)
 	var expected_v = -sqrt(2.0 * 980.0 * needed_height)
-	assert_lt(expected_v, 0, "跳跃速度应为负（向上）")
-	assert_gt(expected_v, -600, "跳跃速度应 > -600（64px 高度差）")
+	assert_lt(expected_v, 0.0, "跳跃速度应为负（向上）")
+	assert_gt(expected_v, -600.0, "跳跃速度应 > -600（64px 高度差）")
 
 
 # =============================================================================
