@@ -35,6 +35,14 @@ static func register_defaults():
 	register_effect("camera_shake", _camera_shake)
 	register_effect("spawn_ring", _spawn_ring)
 
+static func _get_world(caster: Node) -> Node:
+	if caster == null or not is_instance_valid(caster):
+		return null
+	var tree = caster.get_tree()
+	if tree == null:
+		return null
+	return tree.current_scene if tree.current_scene else tree.root
+
 static func _spawn_projectile(context: Dictionary, params: Dictionary) -> bool:
 	var caster = context.get("caster_node")
 	if not caster or not is_instance_valid(caster):
@@ -46,7 +54,7 @@ static func _spawn_projectile(context: Dictionary, params: Dictionary) -> bool:
 	var projectile = projectile_scene.instantiate()
 	var direction = context.get("origin_direction", Vector2.RIGHT)
 	var spawn_pos = context.get("self_position", caster.global_position)
-	var world = caster.get_tree().current_scene
+	var world = _get_world(caster)
 	if world:
 		world.add_child(projectile)
 		projectile.global_position = spawn_pos + direction * 20
@@ -121,7 +129,7 @@ static func _spawn_effect(context: Dictionary, params: Dictionary) -> bool:
 		return false
 	var effect = effect_scene.instantiate()
 	var pos = context.get("self_position", caster.global_position)
-	var world = caster.get_tree().current_scene
+	var world = _get_world(caster)
 	if world:
 		world.add_child(effect)
 		effect.global_position = pos
@@ -177,7 +185,7 @@ static func _summon(context: Dictionary, params: Dictionary) -> bool:
 	var scene = load(scene_path)
 	if not scene:
 		return false
-	var world = caster.get_tree().current_scene
+	var world = _get_world(caster)
 	if not world:
 		return false
 	for i in range(count):
@@ -263,7 +271,7 @@ static func _aoe_field(context: Dictionary, params: Dictionary) -> bool:
 	var field_scene = load(scene_path)
 	if not field_scene:
 		return false
-	var world = caster.get_tree().current_scene
+	var world = _get_world(caster)
 	if not world:
 		return false
 	var field = field_scene.instantiate()
@@ -305,7 +313,7 @@ static func _spawn_ring(context: Dictionary, params: Dictionary) -> bool:
 	var projectile_scene = load(scene_path)
 	if not projectile_scene:
 		return false
-	var world = caster.get_tree().current_scene
+	var world = _get_world(caster)
 	if not world:
 		return false
 	var center = context.get("self_position", caster.global_position)

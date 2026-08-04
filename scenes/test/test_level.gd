@@ -47,6 +47,7 @@ func _setup_navigation():
 	region.name = "NavigationRegion"
 
 	var poly = NavigationPolygon.new()
+	var source_geometry = NavigationMeshSourceGeometryData2D.new()
 	var margin = 64.0
 	var level_w = 6400.0
 	var level_top = 100.0
@@ -59,7 +60,7 @@ func _setup_navigation():
 		Vector2(level_w + margin, level_bottom),
 		Vector2(-margin, level_bottom),
 	])
-	poly.add_outline(bounds)
+	source_geometry.add_traversable_outline(bounds)
 
 	# 障碍物轮廓（平台 + 地面）— 顺时针 = 掏洞
 	var obstacles = [
@@ -81,9 +82,9 @@ func _setup_navigation():
 			Vector2(r.position.x + r.size.x + 4, r.position.y + r.size.y + 4),
 			Vector2(r.position.x - 4, r.position.y + r.size.y + 4),
 		])
-		poly.add_outline(hole)
+		source_geometry.add_obstruction_outline(hole)
 
-	poly.make_polygons_from_outlines()
+	NavigationServer2D.bake_from_source_geometry_data(poly, source_geometry)
 	region.navigation_polygon = poly
 	add_child(region)
 	print("  [导航] NavigationRegion 就绪")

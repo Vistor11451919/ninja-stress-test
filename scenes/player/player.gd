@@ -96,10 +96,16 @@ func enable_hitbox(duration: float = 0.3):
 func take_damage(final_damage: float, _caster_id: int, _data_packet: Dictionary):
 	if invulnerable:
 		return
-	if DataManager.player_data and DataManager.player_data.attributes.has("hp"):
-		if DataManager.player_data.attributes["hp"] <= 0.0:
-			_sm.transition_to("Die")
-			return
+	var current_hp = get_stat("hp", 0.0)
+	if current_hp <= 0.0:
+		_sm.transition_to("Die")
+		return
+	var new_hp = max(0.0, current_hp - final_damage)
+	if DataManager:
+		DataManager.set_attr("hp", new_hp)
+	if new_hp <= 0.0:
+		_sm.transition_to("Die")
+		return
 	_sm.transition_to("Hurt", {"knockback": Vector2(final_damage * 10 * -facing_direction, -100)})
 
 func set_facing(direction: int):

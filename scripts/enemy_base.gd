@@ -110,6 +110,24 @@ func get_stat(stat_name: String, default_val: float = 0.0) -> float:
 	return default_val
 
 
+func modify_attribute(attr_name: String, delta: float):
+	match attr_name:
+		"hp":
+			var old_hp = hp
+			hp = clampf(hp + delta, 0.0, max_hp)
+			if old_hp != hp:
+				EventBus.entity_health_changed.emit(entity_id, old_hp, hp)
+				_update_hp_display()
+		"max_hp":
+			max_hp = max(0.0, max_hp + delta)
+		"attack":
+			if config:
+				config.attack = max(0.0, config.attack + delta)
+		"defense":
+			if config:
+				config.defense = max(0.0, config.defense + delta)
+
+
 func take_damage(final_damage: float, _caster_id: int, _data_packet: Dictionary):
 	if hp <= 0 or _invulnerable:
 		return

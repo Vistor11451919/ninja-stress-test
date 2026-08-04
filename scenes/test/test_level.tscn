@@ -61,35 +61,35 @@ shape = SubResource("3")
 position = Vector2(200, 580)
 
 [node name="Lantern" parent="." unique_id=1324076634 instance=ExtResource("3")]
-position = Vector2(76, 987)
+position = Vector2(76, 600)
 config = ExtResource("5")
 
 [node name="Kodama" parent="." unique_id=1639666597 instance=ExtResource("3")]
-position = Vector2(492, 996)
+position = Vector2(492, 600)
 config = ExtResource("11")
 
 [node name="Necromancer" parent="." unique_id=2104038225 instance=ExtResource("3")]
-position = Vector2(941, 1024)
+position = Vector2(941, 600)
 config = ExtResource("12")
 
 [node name="Bombardier" parent="." unique_id=1926453825 instance=ExtResource("3")]
-position = Vector2(1341, 1024)
+position = Vector2(1341, 600)
 config = ExtResource("9")
 
 [node name="Yukionna" parent="." unique_id=1665271738 instance=ExtResource("3")]
-position = Vector2(1741, 1024)
+position = Vector2(1741, 600)
 config = ExtResource("10")
 
 [node name="Kasha" parent="." unique_id=1144848179 instance=ExtResource("3")]
-position = Vector2(2141, 1024)
+position = Vector2(2141, 600)
 config = ExtResource("8")
 
 [node name="Fumiko" parent="." unique_id=1564517640 instance=ExtResource("3")]
-position = Vector2(-167, 873)
+position = Vector2(-167, 600)
 config = ExtResource("6")
 
 [node name="Shinobi" parent="." unique_id=2143366399 instance=ExtResource("3")]
-position = Vector2(2941, 1024)
+position = Vector2(2941, 600)
 config = ExtResource("13")
 
 [node name="Oni" parent="." unique_id=463985479 instance=ExtResource("3")]
@@ -97,6 +97,6 @@ position = Vector2(655, 523)
 config = ExtResource("7")
 
 [node name="Tengu" parent="." unique_id=1089373004 instance=ExtResource("4")]
-position = Vector2(3792, 920)
+position = Vector2(3792, 600)
 boss_name = "Tengu"
 config = ExtResource("14")

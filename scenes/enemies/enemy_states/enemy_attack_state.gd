@@ -224,7 +224,10 @@ func _legacy_ranged(enemy):
 	dir.y = 0.0
 	if dir == Vector2.ZERO:
 		dir = Vector2(enemy.facing_direction, 0)
-	get_tree().current_scene.add_child(proj)
+	var world = get_tree().current_scene
+	if world == null:
+		world = get_tree().root
+	world.add_child(proj)
 	if proj.has_method("launch"):
 		var homing_target = enemy.player_entity if enemy.config and enemy.config.homing else null
 		proj.launch(dir, enemy.config.projectile_speed, enemy.entity_id, enemy.config.attack,

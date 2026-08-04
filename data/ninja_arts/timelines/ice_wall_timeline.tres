@@ -9,10 +9,11 @@ effect_id = "aoe_field"
 params = {
 &"duration": 4.0,
 &"height": 100,
+"scene": "res://scenes/common/aoe_field.tscn",
 &"width": 20
 }
 
 [resource]
 script = ExtResource("1_0x40r")
 timeline_id = "ice_wall_timeline"
-steps = Array[ExtResource("2_rjgnj")]([SubResource("Resource_bjmub")])
+steps = [SubResource("Resource_bjmub")]

@@ -8,10 +8,11 @@ script = ExtResource("2_m0wcf")
 effect_id = "summon"
 params = {
 &"count": 1,
-&"offset": Vector2(40, 0)
+&"offset": Vector2(40, 0),
+"scene": "res://scenes/enemies/dummy_clone.tscn"
 }
 
 [resource]
 script = ExtResource("1_0ixit")
 timeline_id = "summon_decoy_timeline"
-steps = Array[ExtResource("2_m0wcf")]([SubResource("Resource_5p7tu")])
+steps = [SubResource("Resource_5p7tu")]

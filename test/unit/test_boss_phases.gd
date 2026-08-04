@@ -529,3 +529,37 @@ func test_weakness_element_changes_across_phases():
 	await _frames()
 	var fire_damage = hp_before - ctx.boss.hp
 	assert_eq(fire_damage, 15.0)
+
+
+# =============================================================================
+# 13. 幂等初始化 + 信号类型
+# =============================================================================
+
+func test_double_initialize_connects_once():
+	var phases: Array[BossPhaseConfig] = [_make_phase("P1", 1.0)]
+	var ctx = await _make_boss(phases)
+	var before = EventBus.entity_health_changed.get_connections().size()
+	ctx.pm.initialize(ctx.boss)
+	ctx.pm.initialize(ctx.boss)
+	assert_eq(
+		EventBus.entity_health_changed.get_connections().size(), before,
+		"重复 initialize 不应重复连接 EventBus"
+	)
+
+
+func test_boss_phase_changed_emits_int_index():
+	var phases: Array[BossPhaseConfig] = [
+		_make_phase("P1", 1.0),
+		_make_phase("P2", 0.5),
+	]
+	var ctx = await _make_boss(phases)
+	var received: Array = []
+	var cb = func(boss_id: int, phase_index: int):
+		received.append([boss_id, phase_index])
+	EventBus.boss_phase_changed.connect(cb)
+	ctx.pm.enter_phase(1)
+	EventBus.boss_phase_changed.disconnect(cb)
+	assert_eq(received.size(), 1, "应收到一次阶段变更信号")
+	if received.size() == 1:
+		assert_eq(received[0][0], ctx.boss.entity_id)
+		assert_eq(received[0][1], 1, "phase_index 应为 int，而不是字符串")

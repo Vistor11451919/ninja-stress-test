@@ -8,10 +8,11 @@ script = ExtResource("2_1oy1b")
 effect_id = "aoe_field"
 params = {
 &"duration": 5.0,
-&"radius": 60
+&"radius": 60,
+"scene": "res://scenes/common/aoe_field.tscn"
 }
 
 [resource]
 script = ExtResource("1_megvc")
 timeline_id = "healing_aura_timeline"
-steps = Array[ExtResource("2_1oy1b")]([SubResource("Resource_hxoia")])
+steps = [SubResource("Resource_hxoia")]

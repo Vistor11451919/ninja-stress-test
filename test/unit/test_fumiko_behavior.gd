@@ -55,13 +55,14 @@ func test_teleport_preferred_at_range():
 
 func test_smoke_preferred_close():
 	# 近距离（50px）→ 多次取样，smoke 应占多数
+	seed(20260804)  # 固定随机种子，避免统计抖动
 	var e = _make_enemy(FUMIKO_CFG)
 	await _frames()
 	var p = _setup_player_for(e, 50.0)
 	await _frames()
 	var arts = [SMOKE_ART, TELEPORT_ART]
 	var smoke_count = 0
-	var total = 20
+	var total = 40
 	for _i in range(total):
 		var sel = _call_pick_weighted(e, arts)
 		if sel and _get_art_id(sel) == "smoke":
@@ -87,6 +88,7 @@ func test_weighted_rejects_cold_art():
 
 func test_same_art_penalty():
 	# 连续同一忍术权重 ×0.3，应倾向于选另一个
+	seed(20260805)  # 固定随机种子，避免统计抖动
 	var e = _make_enemy(FUMIKO_CFG)
 	await _frames()
 	var p = _setup_player_for(e, 150.0)

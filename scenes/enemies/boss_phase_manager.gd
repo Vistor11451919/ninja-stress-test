@@ -7,8 +7,12 @@ signal phase_changed(old_phase: int, new_phase: int)
 
 var current_phase: int = -1
 var boss: Node = null
+var _initialized: bool = false
 
 func initialize(boss_node: Node):
+	if _initialized:
+		return
+	_initialized = true
 	boss = boss_node
 	EventBus.entity_health_changed.connect(_on_health_changed.bind(boss_node.entity_id))
 	enter_phase(0)

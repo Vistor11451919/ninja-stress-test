@@ -36,6 +36,14 @@ func _setup_player_for(enemy, px: float = 100.0):
 	enemy.player_entity = p
 	return p
 
+## 轮询等待敌人进入 Chase 且朝向已更新（避免固定帧数导致的时序抖动）
+func _wait_until_chase(enemy, expected_facing: int, max_frames: int = 30) -> bool:
+	for _i in range(max_frames):
+		await get_tree().physics_frame
+		if enemy._sm.get_current_state_name() == "Chase" and enemy.facing_direction == expected_facing:
+			return true
+	return false
+
 # =============================================================================
 # 1. 基础初始化
 # =============================================================================
@@ -200,14 +208,16 @@ func test_chase_faces_player():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, -100.0)
-	await _frames(5)
+	var in_chase = await _wait_until_chase(e, -1)
+	assert_true(in_chase, "敌人应进入 Chase 并朝左")
 	assert_eq(e.facing_direction, -1, "玩家在左侧时应朝左")
 
 func test_chase_faces_player_right():
 	var e = _make_enemy()
 	await _frames()
 	_setup_player_for(e, 100.0)
-	await _frames(5)
+	var in_chase = await _wait_until_chase(e, 1)
+	assert_true(in_chase, "敌人应进入 Chase 并朝右")
 	assert_eq(e.facing_direction, 1, "玩家在右侧时应朝右")
 
 func test_chase_applies_chase_speed():
