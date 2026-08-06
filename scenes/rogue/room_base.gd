@@ -7,8 +7,8 @@ signal exit_door_entered(body: Node2D)
 const WALL_THICKNESS := 32.0
 const FLOOR_HEIGHT := 32.0
 const DOOR_WIDTH := 96.0
-const DOOR_HEIGHT := 144.0
-const DOOR_Y_CENTER := 480.0
+const DOOR_HEIGHT := 220.0
+const DOOR_Y_CENTER := 600.0
 
 @export var template: RoomTemplate = null
 
@@ -46,10 +46,13 @@ func _build_geometry() -> void:
 
 
 func _add_door_wall(start_pos: Vector2, floor_top: float, top_name: String, bottom_name: String) -> void:
-	var door_top := DOOR_Y_CENTER - DOOR_HEIGHT / 2.0
-	var door_bottom := DOOR_Y_CENTER + DOOR_HEIGHT / 2.0
-	_add_block(Rect2(start_pos.x, start_pos.y, WALL_THICKNESS, door_top - start_pos.y), Color(0.35, 0.3, 0.25), top_name)
-	_add_block(Rect2(start_pos.x, door_bottom, WALL_THICKNESS, floor_top - door_bottom), Color(0.35, 0.3, 0.25), bottom_name)
+	## 门洞必须通到地面，否则玩家在地面无法进入
+	var door_top := maxf(DOOR_Y_CENTER - DOOR_HEIGHT / 2.0, start_pos.y)
+	var door_bottom := minf(DOOR_Y_CENTER + DOOR_HEIGHT / 2.0, floor_top)
+	if door_top > start_pos.y:
+		_add_block(Rect2(start_pos.x, start_pos.y, WALL_THICKNESS, door_top - start_pos.y), Color(0.35, 0.3, 0.25), top_name)
+	if door_bottom < floor_top:
+		_add_block(Rect2(start_pos.x, door_bottom, WALL_THICKNESS, floor_top - door_bottom), Color(0.35, 0.3, 0.25), bottom_name)
 
 
 func _make_exit_door(rect: Rect2) -> Area2D:

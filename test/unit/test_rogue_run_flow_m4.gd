@@ -133,3 +133,14 @@ func test_restart_key_starts_new_run():
 	level._unhandled_input(ev)
 	assert_false(RogueRun.is_finished, "R 应重开新一局")
 	assert_eq(RogueRun.current_floor, 1)
+
+
+func test_building_floor_one_resets_player_hp():
+	var level := preload("res://scenes/rogue/rogue_test_level.tscn").instantiate()
+	add_child_autofree(level)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	DataManager.set_attr("hp", 0.0)
+	level._build_floor(1)
+	await get_tree().physics_frame
+	assert_gt(DataManager.get_attr("hp"), 0.0, "重建第 1 层应恢复 HP（修复重开秒死）")

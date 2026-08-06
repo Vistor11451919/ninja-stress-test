@@ -2,7 +2,7 @@ class_name RoomTemplate
 extends Resource
 ## 肉鸽房间模板 — M1 先用代码定义，M2 迁移到 .tres 资源池
 
-enum RoomType { START, COMBAT, ELITE, TREASURE, SHOP, REST, EVENT, BOSS }
+enum RoomType { START, COMBAT, ELITE, TREASURE, SHOP, REST, EVENT, BOSS, PASSAGE }
 
 @export var template_name: String = ""
 @export var room_type: RoomType = RoomType.COMBAT

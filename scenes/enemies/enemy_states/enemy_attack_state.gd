@@ -227,10 +227,11 @@ func _legacy_ranged(enemy):
 	var world = get_tree().current_scene
 	if world == null:
 		world = get_tree().root
-	world.add_child(proj)
+	# 信号回调（physics flush）中 add_child 会触发 shape 状态变更报错，延迟到帧末
+	world.call_deferred("add_child", proj)
 	if proj.has_method("launch"):
 		var homing_target = enemy.player_entity if enemy.config and enemy.config.homing else null
-		proj.launch(dir, enemy.config.projectile_speed, enemy.entity_id, enemy.config.attack,
+		proj.call_deferred("launch", dir, enemy.config.projectile_speed, enemy.entity_id, enemy.config.attack,
 			homing_target, enemy.config.homing_strength if enemy.config else 2.0)
 
 

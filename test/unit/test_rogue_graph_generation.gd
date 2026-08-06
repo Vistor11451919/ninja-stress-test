@@ -109,18 +109,57 @@ func test_main_path_starts_with_start_ends_with_boss():
 					assert_true(false, "seed=%d 主线出现支线房间 %s" % [seed, room.template.template_name])
 
 
-func test_branch_rooms_are_dead_ends():
+func test_branch_rooms_are_pass_through():
 	for seed in range(30):
 		var graph := FloorGenerator.new().generate_floor(seed, 1)
 		for room in graph.get_rooms():
 			if room.template.room_type in [RoomTemplate.RoomType.TREASURE, RoomTemplate.RoomType.SHOP, RoomTemplate.RoomType.REST, RoomTemplate.RoomType.EVENT]:
-				assert_eq(room.neighbor_ids.size(), 1, "seed=%d 支线 %s 应为死路" % [seed, room.template.template_name])
+				assert_eq(room.neighbor_ids.size(), 2, "seed=%d 特殊房 %s 应为过路房（两侧连通）" % [seed, room.template.template_name])
 
 
-func test_boss_has_no_branch():
+func test_all_rooms_are_horizontally_walkable_by_doors():
+	## 结构级可通行性：任何右侧存在房间的房都必须有右门（特殊房已改为过路房）
+	for seed in range(20):
+		var graph := FloorGenerator.new().generate_floor(seed, 2)
+		var rooms := graph.get_rooms()
+		for room in rooms:
+			var has_right_room := false
+			for other in rooms:
+				if other.grid_pos == room.grid_pos + Vector2i(1, 0):
+					has_right_room = true
+					break
+			if has_right_room:
+				assert_true(room.template.has_right_door, "seed=%d %s 右侧有房间但右门关闭" % [seed, room.template.template_name])
+
+
+func test_no_empty_gaps_between_main_rooms():
+	## 主房之间的空隙必须被过道房/特殊房填满，防止玩家掉出世界
+	for seed in range(20):
+		var graph := FloorGenerator.new().generate_floor(seed, 1)
+		var rooms := graph.get_rooms()
+		var main_grids := {}
+		for room in rooms:
+			match room.template.room_type:
+				RoomTemplate.RoomType.START, RoomTemplate.RoomType.COMBAT, RoomTemplate.RoomType.ELITE, RoomTemplate.RoomType.BOSS:
+					main_grids[room.grid_pos] = true
+		for grid_pos in main_grids:
+			if main_grids.has(grid_pos + Vector2i(2, 0)):
+				var gap: Vector2i = grid_pos + Vector2i(1, 0)
+				var filled := false
+				for room in rooms:
+					if room.grid_pos == gap:
+						filled = true
+						break
+				assert_true(filled, "seed=%d 主路径空隙 %s 未填充" % [seed, gap])
+
+
+func test_boss_room_has_no_room_to_the_right():
 	for seed in range(30):
 		var graph := FloorGenerator.new().generate_floor(seed, 2)
-		assert_eq(graph.get_boss().neighbor_ids.size(), 1, "seed=%d Boss 房不应有支线" % seed)
+		var boss := graph.get_boss()
+		assert_gt(boss.neighbor_ids.size(), 0, "seed=%d Boss 房应有入口" % seed)
+		for neighbor in graph.get_neighbors(boss):
+			assert_lt(neighbor.grid_pos.x, boss.grid_pos.x, "seed=%d Boss 右侧不应有房间" % seed)
 
 
 func test_branch_chance_zero_yields_no_branches():

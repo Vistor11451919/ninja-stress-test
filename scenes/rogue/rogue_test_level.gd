@@ -39,6 +39,10 @@ func _process(_delta: float) -> void:
 
 
 func _build_floor(floor: int) -> void:
+	if floor <= 1:
+		# 新一局/回第 1 层时恢复满状态（修复死亡后重开秒死）
+		DataManager.set_attr("hp", DataManager.get_attr("max_hp", 100.0))
+		DataManager.set_attr("chakra", DataManager.get_attr("max_chakra", 50.0))
 	_ended = false
 	_boss_room = null
 	_boss_portal = null
@@ -84,6 +88,12 @@ func _check_player_death() -> void:
 func _on_boss_defeated(_boss_id: int) -> void:
 	if _ended or _last_graph == null:
 		return
+	call_deferred("_spawn_boss_portal")
+
+
+func _spawn_boss_portal() -> void:
+	if _ended or _last_graph == null or _boss_portal != null:
+		return
 	if _boss_room == null:
 		for room in _last_graph.get_rooms():
 			if room.template.room_type == RoomTemplate.RoomType.BOSS and room.instanced_node != null:
@@ -94,7 +104,8 @@ func _on_boss_defeated(_boss_id: int) -> void:
 	_boss_portal = FloorPortal.new()
 	_boss_portal.name = "FloorPortal"
 	_boss_room.instanced_node.add_child(_boss_portal)
-	_boss_portal.position = Vector2(_boss_room.template.room_rect.size.x - 80, RoomBase.DOOR_Y_CENTER)
+	var floor_top := _boss_room.template.room_rect.end.y - RoomBase.FLOOR_HEIGHT
+	_boss_portal.position = Vector2(_boss_room.template.room_rect.size.x * 0.5, floor_top - 26.0)
 	_boss_portal.portal_entered.connect(_on_portal_entered)
 	_update_hud(_last_graph)
 
@@ -106,7 +117,7 @@ func _on_portal_entered(_body: Node2D) -> void:
 		_end_run(true)
 	else:
 		run.next_floor()
-		_build_floor(run.current_floor)
+		call_deferred("_build_floor", run.current_floor)
 
 
 func _end_run(won: bool) -> void:

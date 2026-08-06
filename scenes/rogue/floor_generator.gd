@@ -47,6 +47,7 @@ func _generate_attempt(floor: int, cfg: FloorGenConfig) -> LevelGraph:
 		previous = room
 	_attach_guaranteed_branches(graph, floor, cfg)
 	_attach_branches(graph, floor, cfg)
+	_fill_gaps(graph)
 	_apply_guarantees(graph, floor, cfg)
 	return graph
 
@@ -82,6 +83,7 @@ func _attach_branches(graph: LevelGraph, floor: int, cfg: FloorGenConfig) -> voi
 			continue
 		var side := graph.add_room(template, side_cell)
 		graph.connect_rooms(room, side)
+		_connect_to_next_main(graph, side, side_cell)
 
 
 func _attach_guaranteed_branches(graph: LevelGraph, floor: int, cfg: FloorGenConfig) -> void:
@@ -127,7 +129,32 @@ func _guarantee_branch(
 		return false
 	var side := graph.add_room(template, anchor.grid_pos + Vector2i(1, 0))
 	graph.connect_rooms(anchor, side)
+	_connect_to_next_main(graph, side, anchor.grid_pos + Vector2i(1, 0))
 	return true
+
+
+func _connect_to_next_main(graph: LevelGraph, side: LevelGraph.RoomNode, side_cell: Vector2i) -> void:
+	## 特殊房是过路房：右侧若有下一间主房，则一并连通
+	for room in graph.get_rooms():
+		if room.grid_pos == side_cell + Vector2i(1, 0):
+			graph.connect_rooms(side, room)
+			return
+
+
+func _fill_gaps(graph: LevelGraph) -> void:
+	## 主路径每隔一格放一间房；空隙没有特殊房时补过道房，防止玩家掉出世界
+	var rooms := graph.get_rooms()
+	for room in rooms:
+		if room.template.room_type == RoomTemplate.RoomType.BOSS:
+			continue
+		var side_cell := room.grid_pos + Vector2i(1, 0)
+		if _cell_taken(graph, side_cell):
+			continue
+		if not _cell_taken(graph, side_cell + Vector2i(1, 0)):
+			continue
+		var passage := graph.add_room(TemplateLibrary.make_default(RoomTemplate.RoomType.PASSAGE), side_cell)
+		graph.connect_rooms(room, passage)
+		_connect_to_next_main(graph, passage, side_cell)
 
 
 func _guarantee_elite_room(graph: LevelGraph, floor: int) -> void:

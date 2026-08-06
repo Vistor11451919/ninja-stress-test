@@ -39,8 +39,25 @@ func test_room_base_builds_floor_walls_and_door():
 	assert_true(names.has("Floor"), "起点房应有地板")
 	assert_true(names.has("LeftWall"), "起点房左侧应为封闭墙")
 	assert_true(names.has("RightWallTop"), "起点房右侧应有门洞上墙")
-	assert_true(names.has("RightWallBottom"), "起点房右侧应有门洞下墙")
+	assert_false(names.has("RightWallBottom"), "门洞应通到地面（不应有下墙）")
 	assert_not_null(base.exit_door, "起点房应有出口门触发器")
+
+
+func test_player_walks_through_door_between_rooms():
+	var graph := LevelGraph.new()
+	var start := graph.add_room(TemplateLibrary.make_default(RoomTemplate.RoomType.START), Vector2i.ZERO)
+	var combat := graph.add_room(TemplateLibrary.make_default(RoomTemplate.RoomType.COMBAT), Vector2i(1, 0))
+	graph.connect_rooms(start, combat)
+	var root := Node2D.new()
+	add_child_autofree(root)
+	RoomPlacer.new().place(graph, root)
+	var player := preload("res://scenes/player/player.tscn").instantiate()
+	root.add_child(player)
+	player.global_position = Vector2(1150, 640)
+	for i in range(150):
+		player.velocity.x = 200.0
+		await get_tree().physics_frame
+	assert_gt(player.global_position.x, 1320.0, "玩家应能穿过门洞进入第二间房")
 
 
 func test_placer_positions_rooms_side_by_side():

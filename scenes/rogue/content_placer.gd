@@ -8,8 +8,8 @@ const BOSS_SCENE := preload("res://scenes/enemies/boss_template.tscn")
 const ELITE_HP_MULTIPLIER := 2.5
 const ELITE_ATK_MULTIPLIER := 1.5
 
-var drop_currency_base: int = 5
-var drop_currency_per_floor: int = 2
+var drop_currency_base: int = 7
+var drop_currency_per_floor: int = 3
 
 
 func fill(graph: LevelGraph, floor: int) -> void:

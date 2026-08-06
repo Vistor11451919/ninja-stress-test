@@ -59,6 +59,8 @@ static func make_default(room_type: RoomTemplate.RoomType) -> RoomTemplate:
 			return _make_event_a()
 		RoomTemplate.RoomType.BOSS:
 			return _make_boss()
+		RoomTemplate.RoomType.PASSAGE:
+			return _make_passage()
 		_:
 			return _make_combat_a()
 
@@ -173,7 +175,7 @@ static func _make_treasure_a() -> RoomTemplate:
 	t.template_name = "treasure_a"
 	t.room_type = RoomTemplate.RoomType.TREASURE
 	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
-	t.has_right_door = false
+	t.has_right_door = true
 	t.item_spawn_points = [Vector2(640, FLOOR_Y - 80)]
 	t.weight_by_floor = [2, 2, 2]
 	return t
@@ -191,7 +193,7 @@ static func _make_shop_a() -> RoomTemplate:
 	t.template_name = "shop_a"
 	t.room_type = RoomTemplate.RoomType.SHOP
 	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
-	t.has_right_door = false
+	t.has_right_door = true
 	t.item_spawn_points = [Vector2(420, FLOOR_Y - 80), Vector2(860, FLOOR_Y - 80)]
 	t.weight_by_floor = [1, 2, 2]
 	return t
@@ -202,7 +204,7 @@ static func _make_rest_a() -> RoomTemplate:
 	t.template_name = "rest_a"
 	t.room_type = RoomTemplate.RoomType.REST
 	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
-	t.has_right_door = false
+	t.has_right_door = true
 	t.item_spawn_points = [Vector2(640, FLOOR_Y - 80)]
 	t.weight_by_floor = [2, 1, 1]
 	return t
@@ -213,7 +215,7 @@ static func _make_event_a() -> RoomTemplate:
 	t.template_name = "event_a"
 	t.room_type = RoomTemplate.RoomType.EVENT
 	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
-	t.has_right_door = false
+	t.has_right_door = true
 	t.item_spawn_points = [Vector2(640, FLOOR_Y - 80)]
 	t.weight_by_floor = [1, 2, 3]
 	return t
@@ -226,5 +228,15 @@ static func _make_boss() -> RoomTemplate:
 	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
 	t.has_right_door = false
 	t.boss_spawn_point = Vector2(640, FLOOR_Y - 60)
+	t.weight_by_floor = [1, 1, 1]
+	return t
+
+
+static func _make_passage() -> RoomTemplate:
+	## 过道房：填补主路径空隙，无内容，两侧开门
+	var t := RoomTemplate.new()
+	t.template_name = "passage"
+	t.room_type = RoomTemplate.RoomType.PASSAGE
+	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
 	t.weight_by_floor = [1, 1, 1]
 	return t

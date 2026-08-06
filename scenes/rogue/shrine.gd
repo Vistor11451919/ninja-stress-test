@@ -5,10 +5,10 @@ extends Area2D
 enum ShrineType { SHOP, REST, EVENT }
 
 @export var shrine_type: int = ShrineType.SHOP
-@export var cost: int = 30
-@export var heal_amount: float = 30.0
-@export var currency_reward: int = 40
-@export var risk_hp_cost: float = 15.0
+@export var cost: int = 25
+@export var heal_amount: float = 35.0
+@export var currency_reward: int = 45
+@export var risk_hp_cost: float = 12.0
 
 var player_in_range: bool = false
 var _used: bool = false

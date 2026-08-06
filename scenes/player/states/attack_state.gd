@@ -19,8 +19,9 @@ func enter(prev_state: String, _params: Dictionary = {}):
 
 func exit():
 	var player: Player = _actor
-	player._hitbox.monitoring = false
-	player._hitbox.get_node("HitboxShape").disabled = true
+	# 信号回调（physics flush）中切状态时不能直接改 monitoring，需延迟
+	player._hitbox.set_deferred("monitoring", false)
+	player._hitbox.get_node("HitboxShape").set_deferred("disabled", true)
 
 func physics_update(delta: float):
 	var player: Player = _actor

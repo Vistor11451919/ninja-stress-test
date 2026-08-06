@@ -27,12 +27,21 @@ static func check(graph: LevelGraph, config: FloorGenConfig = null) -> Array[Str
 			errors.append("存在不可达房间: %d/%d" % [rooms.size() - reachable.size(), rooms.size()])
 
 	var cells := {}
+	var main_grids := {}
 	for room in rooms:
 		if cells.has(room.grid_pos):
 			errors.append("网格重叠: %s" % room.grid_pos)
 		cells[room.grid_pos] = true
+		match room.template.room_type:
+			RoomTemplate.RoomType.START, RoomTemplate.RoomType.COMBAT, RoomTemplate.RoomType.ELITE, RoomTemplate.RoomType.BOSS:
+				main_grids[room.grid_pos] = true
 		if room.neighbor_ids.is_empty():
 			errors.append("孤立房间: %s" % room.template.template_name)
+
+	# 主路径空隙检查：主房右侧 +2 格是另一间主房时，+1 格必须存在（防虚空）
+	for grid_pos in main_grids:
+		if main_grids.has(grid_pos + Vector2i(2, 0)) and not cells.has(grid_pos + Vector2i(1, 0)):
+			errors.append("主路径空隙: %s 与 %s 之间无房间" % [grid_pos, grid_pos + Vector2i(2, 0)])
 
 	if config != null:
 		var main_count := _count_main(graph)
