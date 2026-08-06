@@ -1,6 +1,6 @@
 class_name FloorGenerator
 extends RefCounted
-## M2：图生成 — 主路径（起点→战斗/精英→Boss）+ 支线（宝箱/商店/休息/事件）
+## M3：图生成 — 主路径（起点→战斗/精英→Boss）+ 支线 + 保底规则
 
 var rng := RandomNumberGenerator.new()
 var last_warning: String = ""
@@ -45,7 +45,9 @@ func _generate_attempt(floor: int, cfg: FloorGenConfig) -> LevelGraph:
 		if previous != null:
 			graph.connect_rooms(previous, room)
 		previous = room
+	_attach_guaranteed_branches(graph, floor, cfg)
 	_attach_branches(graph, floor, cfg)
+	_apply_guarantees(graph, floor, cfg)
 	return graph
 
 
@@ -80,6 +82,80 @@ func _attach_branches(graph: LevelGraph, floor: int, cfg: FloorGenConfig) -> voi
 			continue
 		var side := graph.add_room(template, side_cell)
 		graph.connect_rooms(room, side)
+
+
+func _attach_guaranteed_branches(graph: LevelGraph, floor: int, cfg: FloorGenConfig) -> void:
+	if cfg.guarantee_treasure and not _has_type(graph, RoomTemplate.RoomType.TREASURE):
+		_guarantee_branch(graph, floor, cfg, RoomTemplate.RoomType.TREASURE, true)
+	if cfg.guarantee_rest and not _has_type(graph, RoomTemplate.RoomType.REST):
+		_guarantee_branch(graph, floor, cfg, RoomTemplate.RoomType.REST, false)
+
+
+func _apply_guarantees(graph: LevelGraph, floor: int, cfg: FloorGenConfig) -> void:
+	if cfg.guarantee_rest and not _has_type(graph, RoomTemplate.RoomType.REST):
+		_guarantee_branch(graph, floor, cfg, RoomTemplate.RoomType.REST, false)
+	if cfg.guarantee_treasure and not _has_type(graph, RoomTemplate.RoomType.TREASURE):
+		_guarantee_branch(graph, floor, cfg, RoomTemplate.RoomType.TREASURE, true)
+	if cfg.guarantee_elite and floor >= 2 and not _has_type(graph, RoomTemplate.RoomType.ELITE):
+		_guarantee_elite_room(graph, floor)
+
+
+func _guarantee_branch(
+	graph: LevelGraph,
+	floor: int,
+	cfg: FloorGenConfig,
+	room_type: RoomTemplate.RoomType,
+	prefer_before_boss: bool
+) -> bool:
+	if not cfg.side_room_types.has(room_type):
+		return false
+	var candidates: Array[LevelGraph.RoomNode] = []
+	if prefer_before_boss:
+		var before_boss := _room_before_boss(graph)
+		if before_boss != null and not _cell_taken(graph, before_boss.grid_pos + Vector2i(1, 0)):
+			candidates.append(before_boss)
+	for room in graph.get_rooms():
+		if room.template.room_type == RoomTemplate.RoomType.BOSS or candidates.has(room):
+			continue
+		if not _cell_taken(graph, room.grid_pos + Vector2i(1, 0)):
+			candidates.append(room)
+	if candidates.is_empty():
+		return false
+	var anchor := candidates[rng.randi_range(0, candidates.size() - 1)]
+	var template := TemplateLibrary.pick_template(room_type, floor, rng)
+	if template == null:
+		return false
+	var side := graph.add_room(template, anchor.grid_pos + Vector2i(1, 0))
+	graph.connect_rooms(anchor, side)
+	return true
+
+
+func _guarantee_elite_room(graph: LevelGraph, floor: int) -> void:
+	var candidates: Array[LevelGraph.RoomNode] = []
+	for room in graph.get_rooms():
+		if room.template.room_type == RoomTemplate.RoomType.COMBAT:
+			candidates.append(room)
+	if candidates.is_empty():
+		return
+	var room := candidates[rng.randi_range(0, candidates.size() - 1)]
+	var template := TemplateLibrary.pick_template(RoomTemplate.RoomType.ELITE, floor, rng)
+	if template != null:
+		room.template = template
+
+
+func _room_before_boss(graph: LevelGraph) -> LevelGraph.RoomNode:
+	var boss := graph.get_boss()
+	if boss == null:
+		return null
+	var neighbors := graph.get_neighbors(boss)
+	return neighbors[0] if not neighbors.is_empty() else null
+
+
+func _has_type(graph: LevelGraph, room_type: RoomTemplate.RoomType) -> bool:
+	for room in graph.get_rooms():
+		if room.template.room_type == room_type:
+			return true
+	return false
 
 
 func _cell_taken(graph: LevelGraph, cell: Vector2i) -> bool:

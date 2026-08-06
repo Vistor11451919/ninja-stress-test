@@ -26,6 +26,7 @@ CameraManager="*res://autoloads/camera_manager.gd"
 CutsceneManager="*res://autoloads/cutscene_manager.gd"
 MapManager="*res://autoloads/map_manager.gd"
 InventoryManager="*res://autoloads/inventory_manager.gd"
+RogueRun="*res://scenes/rogue/run_manager.gd"
 MCPRuntimeProbe="*uid://bsg12huaf1u5i"
 
 [display]

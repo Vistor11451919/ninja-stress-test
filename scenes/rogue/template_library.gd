@@ -214,6 +214,7 @@ static func _make_event_a() -> RoomTemplate:
 	t.room_type = RoomTemplate.RoomType.EVENT
 	t.room_rect = Rect2(0, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
 	t.has_right_door = false
+	t.item_spawn_points = [Vector2(640, FLOOR_Y - 80)]
 	t.weight_by_floor = [1, 2, 3]
 	return t
 

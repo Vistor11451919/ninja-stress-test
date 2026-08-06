@@ -12,6 +12,9 @@ var side_room_types: Array = [
 	RoomTemplate.RoomType.EVENT,
 ]
 var max_attempts: int = 8
+var guarantee_rest: bool = true
+var guarantee_treasure: bool = true
+var guarantee_elite: bool = true
 
 
 static func default_for_floor(floor: int) -> FloorGenConfig:
@@ -37,4 +40,7 @@ func sanitize() -> FloorGenConfig:
 	max_main_rooms = maxi(max_main_rooms, min_main_rooms)
 	branch_chance = clampf(branch_chance, 0.0, 1.0)
 	max_attempts = maxi(max_attempts, 0)
+	if branch_chance <= 0.0 or side_room_types.is_empty():
+		guarantee_rest = false
+		guarantee_treasure = false
 	return self

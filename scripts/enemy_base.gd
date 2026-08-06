@@ -205,6 +205,7 @@ func move_toward_target(target_pos: Vector2, speed: float) -> float:
 
 func _die_cleanup():
 	cancel_ninja_art()
+	EventBus.enemy_died.emit(entity_id, global_position)
 	WorldManager.unregister_entity(entity_id)
 	queue_free()
 

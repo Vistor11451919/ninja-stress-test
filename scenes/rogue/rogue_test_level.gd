@@ -1,5 +1,5 @@
 extends Node2D
-## 肉鸽测试关卡（M2）：图生成 + 主路径/支线 + 调试地图
+## 肉鸽测试关卡（M3）：图生成 + 内容填充 + 掉落 + 交互点 + 调试地图
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 
@@ -11,12 +11,16 @@ var floor_root: Node2D = null
 var player: Node2D = null
 var info_label: Label = null
 var map_viewer: DebugMapViewer = null
+var _last_graph: LevelGraph = null
 
 
 func _ready() -> void:
-	run = RunManager.new()
-	add_child(run)
+	run = RogueRun
 	run.start_run(seed_value)
+	if not EventBus.enemy_died.is_connected(_on_enemy_died):
+		EventBus.enemy_died.connect(_on_enemy_died)
+	if not RogueRun.currency_changed.is_connected(_on_currency_changed):
+		RogueRun.currency_changed.connect(_on_currency_changed)
 	_build_hud()
 	_build_floor(start_floor)
 
@@ -48,14 +52,29 @@ func _build_floor(floor: int) -> void:
 		map_viewer.name = "DebugMap"
 		add_child(map_viewer)
 	map_viewer.refresh(graph)
-
+	_last_graph = graph
 	_update_hud(graph)
+
+
+func _on_enemy_died(_entity_id: int, position: Vector2) -> void:
+	if floor_root == null:
+		return
+	var pickup := ItemPickup.new()
+	pickup.pickup_type = "currency"
+	pickup.amount = 3 + run.current_floor * 2
+	pickup.global_position = position
+	floor_root.add_child(pickup)
+
+
+func _on_currency_changed(_amount: int) -> void:
+	if _last_graph != null:
+		_update_hud(_last_graph)
 
 
 func _on_exit_door(body: Node2D, room: LevelGraph.RoomNode) -> void:
 	if body != player:
 		return
-	# M2：房间已按网格排布，物理上可直接穿过门；M4 起在这里切换房间/楼层加载
+	# M3：房间已按网格排布，物理上可直接穿过门；M4 起在这里切换房间/楼层加载
 	if room.template.room_type == RoomTemplate.RoomType.BOSS:
 		print("[肉鸽] 到达 Boss 房")
 	else:
@@ -86,11 +105,12 @@ func _update_hud(graph: LevelGraph) -> void:
 				main_count += 1
 			_:
 				branch_count += 1
-	info_label.text = "种子:%d 楼层:%d 主线:%d 支线:%d | R=重建 N=下一层 M=地图" % [
+	info_label.text = "种子:%d 楼层:%d 主线:%d 支线:%d 货币:%d | R=重建 N=下一层 M=地图 E=互动" % [
 		run.current_seed,
 		run.current_floor,
 		main_count,
 		branch_count,
+		run.currency,
 	]
 
 

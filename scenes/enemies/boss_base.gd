@@ -89,6 +89,7 @@ func _die():
 
 func _die_cleanup():
 	_die()  # 确保 Boss 击败逻辑执行（记录击败、解锁区域等）
+	EventBus.enemy_died.emit(entity_id, global_position)
 	WorldManager.unregister_entity(entity_id)
 	for item_id in reward_on_defeat:
 		EventBus.item_collected.emit(item_id, 1)
