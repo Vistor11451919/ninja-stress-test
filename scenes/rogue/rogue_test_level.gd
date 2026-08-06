@@ -1,5 +1,5 @@
 extends Node2D
-## 肉鸽测试关卡（M3）：图生成 + 内容填充 + 掉落 + 交互点 + 调试地图
+## 肉鸽测试关卡（M4）：一局闭环 — Boss 传送门 / 死亡 / 结算 / 重开
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 
@@ -11,7 +11,11 @@ var floor_root: Node2D = null
 var player: Node2D = null
 var info_label: Label = null
 var map_viewer: DebugMapViewer = null
+var run_ui: RunUI = null
 var _last_graph: LevelGraph = null
+var _boss_room: LevelGraph.RoomNode = null
+var _boss_portal: FloorPortal = null
+var _ended: bool = false
 
 
 func _ready() -> void:
@@ -19,13 +23,27 @@ func _ready() -> void:
 	run.start_run(seed_value)
 	if not EventBus.enemy_died.is_connected(_on_enemy_died):
 		EventBus.enemy_died.connect(_on_enemy_died)
+	if not EventBus.boss_defeated.is_connected(_on_boss_defeated):
+		EventBus.boss_defeated.connect(_on_boss_defeated)
 	if not RogueRun.currency_changed.is_connected(_on_currency_changed):
 		RogueRun.currency_changed.connect(_on_currency_changed)
 	_build_hud()
+	run_ui = RunUI.new()
+	run_ui.name = "RunUI"
+	add_child(run_ui)
 	_build_floor(start_floor)
 
 
+func _process(_delta: float) -> void:
+	_check_player_death()
+
+
 func _build_floor(floor: int) -> void:
+	_ended = false
+	_boss_room = null
+	_boss_portal = null
+	if run_ui != null:
+		run_ui.hide_panel()
 	if floor_root != null:
 		floor_root.queue_free()
 	floor_root = Node2D.new()
@@ -56,8 +74,56 @@ func _build_floor(floor: int) -> void:
 	_update_hud(graph)
 
 
+func _check_player_death() -> void:
+	if _ended or run == null or run.is_finished:
+		return
+	if DataManager.get_attr("hp", 1.0) <= 0.0:
+		_end_run(false)
+
+
+func _on_boss_defeated(_boss_id: int) -> void:
+	if _ended or _last_graph == null:
+		return
+	if _boss_room == null:
+		for room in _last_graph.get_rooms():
+			if room.template.room_type == RoomTemplate.RoomType.BOSS and room.instanced_node != null:
+				_boss_room = room
+				break
+	if _boss_room == null or _boss_portal != null:
+		return
+	_boss_portal = FloorPortal.new()
+	_boss_portal.name = "FloorPortal"
+	_boss_room.instanced_node.add_child(_boss_portal)
+	_boss_portal.position = Vector2(_boss_room.template.room_rect.size.x - 80, RoomBase.DOOR_Y_CENTER)
+	_boss_portal.portal_entered.connect(_on_portal_entered)
+	_update_hud(_last_graph)
+
+
+func _on_portal_entered(_body: Node2D) -> void:
+	if _ended:
+		return
+	if run.is_last_floor():
+		_end_run(true)
+	else:
+		run.next_floor()
+		_build_floor(run.current_floor)
+
+
+func _end_run(won: bool) -> void:
+	if _ended:
+		return
+	_ended = true
+	run.finish_run(won)
+	if won:
+		run_ui.show_victory(run.current_floor)
+		print("[肉鸽] 胜利！通关第 %d 层" % run.current_floor)
+	else:
+		run_ui.show_game_over(run.current_floor)
+		print("[肉鸽] 死亡 — 到达第 %d 层" % run.current_floor)
+
+
 func _on_enemy_died(_entity_id: int, position: Vector2) -> void:
-	if floor_root == null:
+	if floor_root == null or run == null or run.is_finished:
 		return
 	var pickup := ItemPickup.new()
 	pickup.pickup_type = "currency"
@@ -74,11 +140,7 @@ func _on_currency_changed(_amount: int) -> void:
 func _on_exit_door(body: Node2D, room: LevelGraph.RoomNode) -> void:
 	if body != player:
 		return
-	# M3：房间已按网格排布，物理上可直接穿过门；M4 起在这里切换房间/楼层加载
-	if room.template.room_type == RoomTemplate.RoomType.BOSS:
-		print("[肉鸽] 到达 Boss 房")
-	else:
-		print("[肉鸽] 穿过 %s 的出口" % room.template.template_name)
+	print("[肉鸽] 穿过 %s 的出口" % room.template.template_name)
 
 
 func _build_hud() -> void:
@@ -105,12 +167,15 @@ func _update_hud(graph: LevelGraph) -> void:
 				main_count += 1
 			_:
 				branch_count += 1
-	info_label.text = "种子:%d 楼层:%d 主线:%d 支线:%d 货币:%d | R=重建 N=下一层 M=地图 E=互动" % [
+	var extra := " 传送门已开启" if _boss_portal != null else ""
+	info_label.text = "种子:%d 楼层:%d/%d 主线:%d 支线:%d 货币:%d%s | R=重建/重开 N=下一层 M=地图 E=互动" % [
 		run.current_seed,
 		run.current_floor,
+		run.max_floors,
 		main_count,
 		branch_count,
 		run.currency,
+		extra,
 	]
 
 
@@ -118,10 +183,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_R:
+				if run != null and run.is_finished:
+					run.start_run(-1)
 				_build_floor(run.current_floor)
 			KEY_N:
-				run.next_floor()
-				_build_floor(run.current_floor)
+				if run != null and not run.is_finished:
+					run.next_floor()
+					_build_floor(run.current_floor)
 			KEY_M:
 				if map_viewer != null:
 					map_viewer.visible = not map_viewer.visible
