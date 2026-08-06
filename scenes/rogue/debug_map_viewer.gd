@@ -16,7 +16,9 @@ func _draw() -> void:
 	for room in graph.get_rooms():
 		var rect := room.template.room_rect
 		rect.position += room.position
-		draw_rect(rect, _type_color(room.template.room_type), false, 3.0)
+		var color := _type_color(room.template.room_type)
+		draw_rect(rect, Color(color, 0.15), true)
+		draw_rect(rect, color, false, 3.0)
 		draw_string(
 			ThemeDB.fallback_font,
 			rect.get_center() + Vector2(-60, 6),

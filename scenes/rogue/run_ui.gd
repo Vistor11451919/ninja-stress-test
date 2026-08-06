@@ -51,14 +51,24 @@ func _ready() -> void:
 func show_game_over(floor: int) -> void:
 	title_label.text = "你死了"
 	title_label.add_theme_color_override("font_color", Color(1, 0.3, 0.3))
-	detail_label.text = "本次到达：第 %d 层" % floor
+	detail_label.text = "本次到达：第 %d 层\n击杀 %d · 获得货币 %d · 强化 %d 次" % [
+		floor,
+		RogueRun.kills,
+		RogueRun.total_currency_gained,
+		RogueRun.attack_buffs,
+	]
 	show_panel()
 
 
 func show_victory(floor: int) -> void:
 	title_label.text = "胜利！"
 	title_label.add_theme_color_override("font_color", Color(0.4, 1, 0.5))
-	detail_label.text = "通关楼层：第 %d 层" % floor
+	detail_label.text = "通关楼层：第 %d 层\n击杀 %d · 获得货币 %d · 强化 %d 次" % [
+		floor,
+		RogueRun.kills,
+		RogueRun.total_currency_gained,
+		RogueRun.attack_buffs,
+	]
 	show_panel()
 
 

@@ -11,10 +11,10 @@ config_version=5
 [application]
 
 config/name="忍者"
-config/description="Godot 4.7 忍者敌人 AI 系统测试项目"
+config/description="忍者·地牢试炼 — 程序化生成肉鸽动作试玩版"
 config/icon="res://assets/icons/coin_gold.png"
-run/main_scene="res://scenes/rogue/rogue_test_level.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+run/main_scene="res://scenes/rogue/title_screen.tscn"
+config/features=PackedStringArray("4.7", "Compatibility")
 
 [autoload]
 
@@ -34,6 +34,15 @@ MCPRuntimeProbe="*uid://bsg12huaf1u5i"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="res://assets/ui/cjk_system_font.tres"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 
 [editor_plugins]
 

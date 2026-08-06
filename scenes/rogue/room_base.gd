@@ -84,7 +84,21 @@ func _add_block(rect: Rect2, color: Color, block_name: String) -> void:
 	vis.position = -rect.size / 2.0
 	vis.color = color
 	body.add_child(vis)
+	var pattern := Sprite2D.new()
+	pattern.texture = _pattern_texture(block_name)
+	pattern.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	pattern.scale = rect.size / 16.0
+	pattern.self_modulate = Color(1, 1, 1, 0.45)
+	body.add_child(pattern)
 	add_child(body)
+
+
+func _pattern_texture(block_name: String) -> ImageTexture:
+	if block_name.begins_with("Floor"):
+		return PixelArt.tile_texture("floor")
+	if block_name.begins_with("Platform"):
+		return PixelArt.tile_texture("platform")
+	return PixelArt.tile_texture("wall")
 
 
 func _color_for_type() -> Color:

@@ -17,11 +17,14 @@ func _ready() -> void:
 	shape.radius = 14.0
 	col.shape = shape
 	add_child(col)
-	var vis := ColorRect.new()
-	vis.size = Vector2(20, 20)
-	vis.position = Vector2(-10, -10)
-	vis.color = Color(1, 0.85, 0.2) if pickup_type == "currency" else Color(0.3, 0.7, 1)
-	add_child(vis)
+	var icon := Sprite2D.new()
+	if pickup_type == "currency":
+		icon.texture = load("res://assets/icons/coin_gold.png")
+		icon.scale = Vector2(0.5, 0.5)
+	else:
+		icon.texture = PixelArt.potion_texture(Color(0.95, 0.3, 0.35))
+		icon.scale = Vector2(1.2, 1.2)
+	add_child(icon)
 	body_entered.connect(_on_body_entered)
 
 

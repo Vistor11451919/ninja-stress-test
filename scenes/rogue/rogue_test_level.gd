@@ -12,6 +12,9 @@ var player: Node2D = null
 var info_label: Label = null
 var map_viewer: DebugMapViewer = null
 var run_ui: RunUI = null
+var pause_menu: PauseMenu = null
+var hp_bar: ProgressBar = null
+var chakra_bar: ProgressBar = null
 var _last_graph: LevelGraph = null
 var _boss_room: LevelGraph.RoomNode = null
 var _boss_portal: FloorPortal = null
@@ -28,9 +31,17 @@ func _ready() -> void:
 	if not RogueRun.currency_changed.is_connected(_on_currency_changed):
 		RogueRun.currency_changed.connect(_on_currency_changed)
 	_build_hud()
+	add_child(preload("res://scenes/ui/inventory_ui.tscn").instantiate())
 	run_ui = RunUI.new()
 	run_ui.name = "RunUI"
 	add_child(run_ui)
+	pause_menu = PauseMenu.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.resume_requested.connect(func() -> void: pass)
+	pause_menu.restart_requested.connect(_on_restart_requested)
+	pause_menu.title_requested.connect(_on_title_requested)
+	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
+	add_child(pause_menu)
 	_build_floor(start_floor)
 
 
@@ -43,6 +54,7 @@ func _build_floor(floor: int) -> void:
 		# 新一局/回第 1 层时恢复满状态（修复死亡后重开秒死）
 		DataManager.set_attr("hp", DataManager.get_attr("max_hp", 100.0))
 		DataManager.set_attr("chakra", DataManager.get_attr("max_chakra", 50.0))
+		_show_tutorial_hint()
 	_ended = false
 	_boss_room = null
 	_boss_portal = null
@@ -136,9 +148,11 @@ func _end_run(won: bool) -> void:
 func _on_enemy_died(_entity_id: int, position: Vector2) -> void:
 	if floor_root == null or run == null or run.is_finished:
 		return
+	if run != null:
+		run.add_kill()
 	var pickup := ItemPickup.new()
 	pickup.pickup_type = "currency"
-	pickup.amount = 3 + run.current_floor * 2
+	pickup.amount = 7 + run.current_floor * 3
 	pickup.global_position = position
 	floor_root.add_child(pickup)
 
@@ -158,18 +172,42 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "HUD"
 	add_child(layer)
+	hp_bar = _make_bar(layer, Color(0.85, 0.2, 0.2), Vector2(8, 34))
+	chakra_bar = _make_bar(layer, Color(0.2, 0.45, 0.95), Vector2(8, 52))
 	info_label = Label.new()
 	info_label.name = "RunInfo"
-	info_label.position = Vector2(8, 8)
+	info_label.position = Vector2(8, 74)
 	info_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
 	info_label.add_theme_constant_override("outline_size", 3)
 	info_label.add_theme_color_override("font_color", Color.WHITE)
 	layer.add_child(info_label)
 
 
+func _make_bar(parent: Node, color: Color, pos: Vector2) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.position = pos
+	bar.size = Vector2(180, 14)
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", _bar_style(Color(0.08, 0.08, 0.1)))
+	bar.add_theme_stylebox_override("fill", _bar_style(color))
+	parent.add_child(bar)
+	return bar
+
+
+func _bar_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(3)
+	return style
+
+
 func _update_hud(graph: LevelGraph) -> void:
 	if info_label == null:
 		return
+	hp_bar.max_value = DataManager.get_attr("max_hp", 100.0)
+	hp_bar.value = DataManager.get_attr("hp", 0.0)
+	chakra_bar.max_value = DataManager.get_attr("max_chakra", 50.0)
+	chakra_bar.value = DataManager.get_attr("chakra", 0.0)
 	var main_count := 0
 	var branch_count := 0
 	for room in graph.get_rooms():
@@ -179,7 +217,8 @@ func _update_hud(graph: LevelGraph) -> void:
 			_:
 				branch_count += 1
 	var extra := " 传送门已开启" if _boss_portal != null else ""
-	info_label.text = "种子:%d 楼层:%d/%d 主线:%d 支线:%d 货币:%d%s | R=重建/重开 N=下一层 M=地图 E=互动" % [
+	var buff_text := " 强化x%d" % run.attack_buffs if run.attack_buffs > 0 else ""
+	info_label.text = "种子:%d 楼层:%d/%d 主线:%d 支线:%d 货币:%d%s%s | R=重建/重开 N=下一层 M=地图 E=互动" % [
 		run.current_seed,
 		run.current_floor,
 		run.max_floors,
@@ -187,12 +226,19 @@ func _update_hud(graph: LevelGraph) -> void:
 		branch_count,
 		run.currency,
 		extra,
+		buff_text,
 	]
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
+			KEY_ESCAPE:
+				if not _ended and run_ui != null and not run_ui.is_showing() and pause_menu != null:
+					if pause_menu.is_open():
+						pause_menu.close()
+					else:
+						pause_menu.open()
 			KEY_R:
 				if run != null and run.is_finished:
 					run.start_run(-1)
@@ -204,3 +250,36 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_M:
 				if map_viewer != null:
 					map_viewer.visible = not map_viewer.visible
+
+
+func _on_restart_requested() -> void:
+	if run == null:
+		return
+	run.start_run(-1)
+	_build_floor(run.current_floor)
+
+
+func _on_title_requested() -> void:
+	get_tree().change_scene_to_file("res://scenes/rogue/title_screen.tscn")
+
+
+func _show_tutorial_hint() -> void:
+	if info_label == null:
+		return
+	var hint := Label.new()
+	hint.name = "TutorialHint"
+	hint.text = "目标：穿过 3 层地牢，击败守关 Boss\n宝箱 / 商店 / 休息点按 E 互动 · 强化神龛触碰后攻击 +10%"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hint.position = Vector2(-400, -110)
+	hint.size = Vector2(800, 64)
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(1, 1, 0.85))
+	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
+	hint.add_theme_constant_override("outline_size", 3)
+	info_label.get_parent().add_child(hint)
+	var tween := hint.create_tween()
+	tween.tween_interval(6.0)
+	tween.tween_property(hint, "modulate:a", 0.0, 1.2)
+	tween.tween_callback(hint.queue_free)

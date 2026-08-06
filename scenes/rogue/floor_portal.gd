@@ -16,10 +16,9 @@ func _ready() -> void:
 	shape.radius = 30.0
 	col.shape = shape
 	add_child(col)
-	var vis := ColorRect.new()
-	vis.size = Vector2(44, 44)
-	vis.position = Vector2(-22, -22)
-	vis.color = Color(0.5, 0.2, 1)
+	var vis := Sprite2D.new()
+	vis.texture = PixelArt.portal_texture()
+	vis.scale = Vector2(1.5, 1.5)
 	add_child(vis)
 	var label := Label.new()
 	label.text = "传送门"
@@ -28,6 +27,10 @@ func _ready() -> void:
 	label.add_theme_constant_override("outline_size", 2)
 	add_child(label)
 	body_entered.connect(_on_body_entered)
+
+
+func _process(delta: float) -> void:
+	rotation += delta * 2.0
 
 
 func _on_body_entered(body: Node2D) -> void:

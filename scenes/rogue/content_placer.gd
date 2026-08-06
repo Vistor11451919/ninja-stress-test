@@ -52,18 +52,29 @@ func _place_boss(room: LevelGraph.RoomNode, base: Node2D) -> void:
 
 
 func _place_treasure(room: LevelGraph.RoomNode, base: Node2D, floor: int) -> void:
-	for point in room.template.item_spawn_points:
+	var points := room.template.item_spawn_points
+	var buff_active := false
+	if floor >= 2 and not points.is_empty():
+		var roll := hash(room.grid_pos.x * 131 + room.grid_pos.y * 17 + floor * 31) % 100
+		buff_active = roll < 35
+	for i in range(points.size()):
+		var point := points[i]
 		var currency_pickup := ItemPickup.new()
 		currency_pickup.pickup_type = "currency"
 		currency_pickup.amount = drop_currency_base + floor * drop_currency_per_floor
 		currency_pickup.position = point + Vector2(-40, 0)
 		base.add_child(currency_pickup)
-		var potion := ItemPickup.new()
-		potion.pickup_type = "item"
-		potion.item_id = "potion_hp"
-		potion.amount = 1
-		potion.position = point + Vector2(40, 0)
-		base.add_child(potion)
+		if buff_active and i == 0:
+			var buff := BuffShrine.new()
+			buff.position = point + Vector2(40, 0)
+			base.add_child(buff)
+		else:
+			var potion := ItemPickup.new()
+			potion.pickup_type = "item"
+			potion.item_id = "potion_hp"
+			potion.amount = 1
+			potion.position = point + Vector2(40, 0)
+			base.add_child(potion)
 
 
 func _place_shrines(room: LevelGraph.RoomNode, base: Node2D, shrine_type: int) -> void:
