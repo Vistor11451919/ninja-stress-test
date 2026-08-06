@@ -1,5 +1,5 @@
 extends Node2D
-## 肉鸽测试关卡（M1）：生成线性楼层并实例化房间/敌人/Boss
+## 肉鸽测试关卡（M2）：图生成 + 主路径/支线 + 调试地图
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 
@@ -10,6 +10,7 @@ var run: RunManager = null
 var floor_root: Node2D = null
 var player: Node2D = null
 var info_label: Label = null
+var map_viewer: DebugMapViewer = null
 
 
 func _ready() -> void:
@@ -27,7 +28,8 @@ func _build_floor(floor: int) -> void:
 	floor_root.name = "FloorRoot"
 	add_child(floor_root)
 
-	var graph := FloorGenerator.new().generate_floor(run.floor_seed(), floor)
+	var generator := FloorGenerator.new()
+	var graph := generator.generate_floor(run.floor_seed(), floor)
 	RoomPlacer.new().place(graph, floor_root)
 	ContentPlacer.new().fill(graph, floor)
 
@@ -41,13 +43,19 @@ func _build_floor(floor: int) -> void:
 	var start_room := graph.get_start()
 	player.global_position = start_room.position + start_room.template.start_point
 
+	if map_viewer == null:
+		map_viewer = DebugMapViewer.new()
+		map_viewer.name = "DebugMap"
+		add_child(map_viewer)
+	map_viewer.refresh(graph)
+
 	_update_hud(graph)
 
 
 func _on_exit_door(body: Node2D, room: LevelGraph.RoomNode) -> void:
 	if body != player:
 		return
-	# M1：房间已线性排布，物理上可直接穿过门；M4 起在这里切换房间/楼层加载
+	# M2：房间已按网格排布，物理上可直接穿过门；M4 起在这里切换房间/楼层加载
 	if room.template.room_type == RoomTemplate.RoomType.BOSS:
 		print("[肉鸽] 到达 Boss 房")
 	else:
@@ -70,10 +78,19 @@ func _build_hud() -> void:
 func _update_hud(graph: LevelGraph) -> void:
 	if info_label == null:
 		return
-	info_label.text = "种子: %d  楼层: %d  房间: %d  |  R=同种子重建  N=下一层" % [
+	var main_count := 0
+	var branch_count := 0
+	for room in graph.get_rooms():
+		match room.template.room_type:
+			RoomTemplate.RoomType.START, RoomTemplate.RoomType.COMBAT, RoomTemplate.RoomType.ELITE, RoomTemplate.RoomType.BOSS:
+				main_count += 1
+			_:
+				branch_count += 1
+	info_label.text = "种子:%d 楼层:%d 主线:%d 支线:%d | R=重建 N=下一层 M=地图" % [
 		run.current_seed,
 		run.current_floor,
-		graph.get_rooms().size(),
+		main_count,
+		branch_count,
 	]
 
 
@@ -85,3 +102,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_N:
 				run.next_floor()
 				_build_floor(run.current_floor)
+			KEY_M:
+				if map_viewer != null:
+					map_viewer.visible = not map_viewer.visible

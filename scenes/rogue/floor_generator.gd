@@ -1,11 +1,26 @@
 class_name FloorGenerator
 extends RefCounted
-## M1：线性楼层生成 — 起点 → 战斗 → 战斗 → 宝箱 → Boss
+## M2：图生成 — 主路径（起点→战斗/精英→Boss）+ 支线（宝箱/商店/休息/事件）
 
 var rng := RandomNumberGenerator.new()
+var last_warning: String = ""
 
 
-func generate_floor(p_seed: int, floor: int) -> LevelGraph:
+func generate_floor(p_seed: int, floor: int, config: FloorGenConfig = null) -> LevelGraph:
+	var cfg := (config if config != null else FloorGenConfig.default_for_floor(floor)).sanitize()
+	if cfg.max_attempts <= 0:
+		last_warning = "max_attempts=0，直接使用线性兜底"
+		return generate_linear_floor(p_seed, floor)
+	for attempt in range(cfg.max_attempts):
+		rng.seed = hash("%d:%d" % [p_seed, attempt])
+		var graph := _generate_attempt(floor, cfg)
+		if FloorValidator.check(graph, cfg).is_empty():
+			return graph
+	last_warning = "图生成连续失败 %d 次，使用线性兜底" % cfg.max_attempts
+	return generate_linear_floor(p_seed, floor)
+
+
+func generate_linear_floor(p_seed: int, floor: int) -> LevelGraph:
 	rng.seed = p_seed
 	var graph := LevelGraph.new()
 	var templates := TemplateLibrary.build_floor_templates(floor)
@@ -16,3 +31,59 @@ func generate_floor(p_seed: int, floor: int) -> LevelGraph:
 			graph.connect_rooms(previous, room)
 		previous = room
 	return graph
+
+
+func _generate_attempt(floor: int, cfg: FloorGenConfig) -> LevelGraph:
+	var graph := LevelGraph.new()
+	var main_count := rng.randi_range(cfg.min_main_rooms, cfg.max_main_rooms)
+	var previous: LevelGraph.RoomNode = null
+	for i in range(main_count):
+		var is_first := i == 0
+		var is_last := i == main_count - 1
+		var template := _pick_main_template(is_first, is_last, floor)
+		var room := graph.add_room(template, Vector2i(i * 2, 0))
+		if previous != null:
+			graph.connect_rooms(previous, room)
+		previous = room
+	_attach_branches(graph, floor, cfg)
+	return graph
+
+
+func _pick_main_template(is_first: bool, is_last: bool, floor: int) -> RoomTemplate:
+	var room_type: RoomTemplate.RoomType
+	if is_first:
+		room_type = RoomTemplate.RoomType.START
+	elif is_last:
+		room_type = RoomTemplate.RoomType.BOSS
+	else:
+		room_type = RoomTemplate.RoomType.COMBAT
+		if floor >= 2 and rng.randf() < 0.2:
+			room_type = RoomTemplate.RoomType.ELITE
+	var template := TemplateLibrary.pick_template(room_type, floor, rng)
+	return template if template != null else TemplateLibrary.make_default(room_type)
+
+
+func _attach_branches(graph: LevelGraph, floor: int, cfg: FloorGenConfig) -> void:
+	if cfg.side_room_types.is_empty():
+		return
+	for room in graph.get_rooms():
+		if room.template.room_type == RoomTemplate.RoomType.BOSS:
+			continue
+		if rng.randf() > cfg.branch_chance:
+			continue
+		var side_cell := room.grid_pos + Vector2i(1, 0)
+		if _cell_taken(graph, side_cell):
+			continue
+		var side_type: RoomTemplate.RoomType = cfg.side_room_types[rng.randi_range(0, cfg.side_room_types.size() - 1)]
+		var template := TemplateLibrary.pick_template(side_type, floor, rng)
+		if template == null:
+			continue
+		var side := graph.add_room(template, side_cell)
+		graph.connect_rooms(room, side)
+
+
+func _cell_taken(graph: LevelGraph, cell: Vector2i) -> bool:
+	for room in graph.get_rooms():
+		if room.grid_pos == cell:
+			return true
+	return false

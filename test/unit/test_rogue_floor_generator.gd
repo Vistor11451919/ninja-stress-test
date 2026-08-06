@@ -1,5 +1,5 @@
 extends GutTest
-## M1 测试：线性楼层生成、房间实例化与内容填充
+## M1 测试：线性楼层生成、房间实例化与内容填充（保留线性生成器回归）
 
 
 func _room_snapshot(graph: LevelGraph) -> Array:
@@ -10,21 +10,21 @@ func _room_snapshot(graph: LevelGraph) -> Array:
 
 
 func test_linear_floor_has_expected_rooms():
-	var graph := FloorGenerator.new().generate_floor(12345, 1)
+	var graph := FloorGenerator.new().generate_linear_floor(12345, 1)
 	assert_eq(graph.get_rooms().size(), 5, "M1 楼层应有 5 间房")
 	assert_eq(graph.get_start().template.room_type, RoomTemplate.RoomType.START)
 	assert_eq(graph.get_boss().template.room_type, RoomTemplate.RoomType.BOSS)
 
 
 func test_all_rooms_reachable_from_start():
-	var graph := FloorGenerator.new().generate_floor(7, 1)
+	var graph := FloorGenerator.new().generate_linear_floor(7, 1)
 	var reachable := graph.reachable_from(graph.get_start())
 	assert_eq(reachable.size(), graph.get_rooms().size(), "所有房间都应从起点可达")
 
 
 func test_same_seed_generates_same_structure():
-	var a := FloorGenerator.new().generate_floor(42, 2)
-	var b := FloorGenerator.new().generate_floor(42, 2)
+	var a := FloorGenerator.new().generate_linear_floor(42, 2)
+	var b := FloorGenerator.new().generate_linear_floor(42, 2)
 	assert_eq(_room_snapshot(a), _room_snapshot(b))
 
 
@@ -44,7 +44,7 @@ func test_room_base_builds_floor_walls_and_door():
 
 
 func test_placer_positions_rooms_side_by_side():
-	var graph := FloorGenerator.new().generate_floor(99, 1)
+	var graph := FloorGenerator.new().generate_linear_floor(99, 1)
 	var root := Node2D.new()
 	add_child_autofree(root)
 	RoomPlacer.new().place(graph, root)
@@ -56,7 +56,7 @@ func test_placer_positions_rooms_side_by_side():
 
 
 func test_content_placer_spawns_enemies_and_boss():
-	var graph := FloorGenerator.new().generate_floor(2026, 1)
+	var graph := FloorGenerator.new().generate_linear_floor(2026, 1)
 	var root := Node2D.new()
 	add_child_autofree(root)
 	RoomPlacer.new().place(graph, root)
