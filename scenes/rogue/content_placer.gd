@@ -41,6 +41,7 @@ func _place_enemies(room: LevelGraph.RoomNode, base: Node2D, floor: int) -> void
 			config = _scale_elite_config(config)
 		enemy.config = config
 		base.add_child(enemy)
+		_apply_enemy_sprite(enemy, config)
 		enemy.global_position = base.global_position + room.template.enemy_spawn_points[i]
 
 
@@ -48,7 +49,25 @@ func _place_boss(room: LevelGraph.RoomNode, base: Node2D) -> void:
 	var boss := BOSS_SCENE.instantiate()
 	boss.config = load("res://data/enemies/tengu.tres")
 	base.add_child(boss)
+	_apply_enemy_sprite(boss, boss.config)
 	boss.global_position = base.global_position + room.template.boss_spawn_point
+
+
+func _apply_enemy_sprite(enemy: Node2D, config: EnemyConfig) -> void:
+	if enemy == null or not enemy.has_node("Sprite2D"):
+		return
+	var sprite := enemy.get_node("Sprite2D") as Sprite2D
+	if sprite == null or sprite.texture != null:
+		return
+	sprite.texture = PixelArt.creature_texture(_creature_color(config))
+	sprite.scale = config.sprite_scale
+
+
+func _creature_color(config: EnemyConfig) -> Color:
+	if config != null and config.placeholder_color != Color(0.5, 0.5, 0.5):
+		return config.placeholder_color
+	var hue := float(abs(hash(config.enemy_id)) % 360) / 360.0
+	return Color.from_hsv(hue, 0.55, 0.75)
 
 
 func _place_treasure(room: LevelGraph.RoomNode, base: Node2D, floor: int) -> void:

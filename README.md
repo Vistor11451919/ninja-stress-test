@@ -164,6 +164,18 @@ test/unit/
 - 物理 flush 期间重建楼层导致引擎报错（改 call_deferred）
 - 死亡后重开不重置 HP，出现 0.05 秒秒死（第 1 层重建时恢复满状态）
 
+## 开发工具
+
+- 自动化试玩（无头，跑 4 局收集平衡数据）：
+  `godot --headless --path . -s res://scenes/rogue/playtest_runner.gd`
+- 美术审计（窗口模式，真实渲染逐房间截图 + 像素分析 + 机器人试玩场景树审计）：
+  `godot --path . -s res://scenes/rogue/art_audit_runner.gd`
+  - 3 个种子逐房间截图保存到 `/tmp/rogue_art_shots`，输出唯一色数、品红哨兵色、调色板命中；
+  - 随后跑 120 秒机器人试玩，期间每 10 秒做一次场景树审计（Sprite 是否全部挂纹理、有无品红/纯色纹理）；
+  - 任一截图颜色过少或含品红即返回非 0 退出码。
+- 像素审计单元测试：`test/unit/test_art_pixel_audit.gd`
+  （地板/墙/平台/药水/传送门/神社/忍者/怪物纹理非空、无品红、玩家与敌人精灵均已挂载）
+
 ## 参考项目
 
 - [Statico's Godot Roguelike Example](https://github.com/statico/godot-roguelike-example) — Godot 4 肉鸽参考（BSP 生成、内容填充、数据驱动）

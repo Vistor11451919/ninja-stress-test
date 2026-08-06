@@ -119,3 +119,54 @@ static func _draw_circle(img: Image, cx: int, cy: int, radius: float, color: Col
 			if Vector2(x + 0.5, y + 0.5).distance_to(Vector2(cx, cy)) <= radius:
 				if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height():
 					img.set_pixel(x, y, color)
+
+
+static func ninja_texture() -> ImageTexture:
+	## 玩家忍者：16x24 剪影（藏青 + 红头带 + 围巾）
+	var img := Image.create(16, 24, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var navy := Color(0.13, 0.19, 0.40)
+	var dark := Color(0.06, 0.08, 0.15)
+	var band := Color(0.85, 0.20, 0.20)
+	var skin := Color(0.96, 0.83, 0.70)
+	for y in range(1, 8):
+		for x in range(4, 12):
+			var outline := x in [4, 11] or y in [1, 7]
+			img.set_pixel(x, y, dark if outline else navy)
+	for x in range(4, 12):
+		img.set_pixel(x, 3, band)
+	img.set_pixel(6, 5, skin)
+	img.set_pixel(9, 5, skin)
+	for y in range(8, 17):
+		for x in range(3, 13):
+			var outline := x in [3, 12] or y == 16
+			img.set_pixel(x, y, dark if outline else navy)
+	for x in range(3, 13):
+		img.set_pixel(x, 12, dark)
+	for y in range(17, 23):
+		for x in range(4, 12):
+			var outline := x in [4, 11] or y == 22
+			img.set_pixel(x, y, dark if outline else navy)
+	for y in range(8, 12):
+		img.set_pixel(13, y, band)
+	return ImageTexture.create_from_image(img)
+
+
+static func creature_texture(color: Color) -> ImageTexture:
+	## 敌人占位怪：16x16 圆身 + 白眼黑瞳
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var body := color
+	var dark := color.darkened(0.45)
+	var center := Vector2(8, 8)
+	for y in range(2, 14):
+		for x in range(1, 15):
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(center)
+			if d <= 6.5:
+				img.set_pixel(x, y, dark if d > 5.5 else body)
+	for eye_x in [4, 8]:
+		for dy in range(4, 7):
+			for dx in range(3):
+				img.set_pixel(eye_x + dx, dy, Color.WHITE)
+		img.set_pixel(eye_x + 1, 5, Color(0.08, 0.08, 0.08))
+	return ImageTexture.create_from_image(img)

@@ -77,6 +77,9 @@ func _build_floor(floor: int) -> void:
 			base.exit_door_entered.connect(_on_exit_door.bind(room))
 
 	player = PLAYER_SCENE.instantiate()
+	if player.has_node("Visuals/Sprite2D"):
+		var player_sprite := player.get_node("Visuals/Sprite2D") as Sprite2D
+		player_sprite.texture = PixelArt.ninja_texture()
 	floor_root.add_child(player)
 	var start_room := graph.get_start()
 	player.global_position = start_room.position + start_room.template.start_point
